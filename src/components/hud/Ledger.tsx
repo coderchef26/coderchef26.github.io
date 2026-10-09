@@ -51,9 +51,7 @@ export function Ledger({
 							<h3 className="hud-ledger-title">{r.title}</h3>
 							{r.tag ? <span className="hud-ledger-tag">{r.tag}</span> : null}
 						</div>
-						{r.subtitle ? (
-							<p className="hud-ledger-sub">{r.subtitle}</p>
-						) : null}
+						{r.subtitle ? <p className="hud-ledger-sub">{r.subtitle}</p> : null}
 						{r.meta ? <p className="hud-ledger-meta">{r.meta}</p> : null}
 						{r.bullets && r.bullets.length > 0 ? (
 							<ul className="hud-ledger-bullets">

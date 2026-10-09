@@ -29,7 +29,7 @@ export function ViewTransitionLink({
 	const hrefStr =
 		typeof href === "string"
 			? href
-			: (href as { pathname?: string }).pathname ?? "/";
+			: ((href as { pathname?: string }).pathname ?? "/");
 
 	const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
 		onClick?.(e);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import {
 	getToasts,
 	getToastsServer,
@@ -48,6 +48,7 @@ export function ToastRegion() {
 	return (
 		<div
 			className="fixed right-[var(--space-4)] top-[calc(var(--statusbar-h)+var(--space-3))] z-50 flex flex-col items-end gap-[var(--space-2)]"
+			role="log"
 			aria-label="Notifications"
 			aria-live="polite"
 			aria-atomic="false"

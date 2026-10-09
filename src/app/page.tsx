@@ -1,6 +1,6 @@
-import { Metadata } from "next";
-import { createClient } from "@/prismicio";
+import type { Metadata } from "next";
 import { HomeWorkspace } from "@/components/workspaces/HomeWorkspace";
+import { createClient } from "@/prismicio";
 
 /** Identity (name / role) now comes from the content provider's profile. */
 export default function Home() {

@@ -5,10 +5,10 @@ import {
 	FolderKanban,
 	GraduationCap,
 	Home,
+	type LucideIcon,
 	Mail,
 	Sparkles,
 	UserRound,
-	type LucideIcon,
 } from "lucide-react";
 
 /** Single source of truth for dock + home app grid (plan §4). */

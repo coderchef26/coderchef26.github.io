@@ -13,14 +13,13 @@ export function StatusTable({
 }) {
 	return (
 		<table className={`hud-status-table ${className}`}>
-			{caption ? (
-				<caption className="hud-eyebrow">{caption}</caption>
-			) : null}
+			{caption ? <caption className="hud-eyebrow">{caption}</caption> : null}
 			<tbody>
 				{rows.map((row) => (
 					<tr key={row.label}>
 						<th scope="row">{row.label}</th>
 						{row.values.map((v, i) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: values are a plain string[] with no stable id, row order never changes after mount
 							<td key={`${row.label}-${i}-${v}`}>{v}</td>
 						))}
 					</tr>

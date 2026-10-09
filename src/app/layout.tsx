@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import {
 	Inter,
-	Orbitron,
-	Michroma,
-	Rajdhani,
 	JetBrains_Mono,
+	Michroma,
+	Orbitron,
+	Rajdhani,
 } from "next/font/google";
 import "./globals.css";
 import { Shell } from "@/components/shell/Shell";

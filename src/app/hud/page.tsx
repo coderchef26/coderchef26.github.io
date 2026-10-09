@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { FileText, FolderKanban, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
 import {
 	DisplayTitle,
 	Panel,
@@ -38,8 +38,14 @@ export default function HudDemoPage() {
 					<TerminalWell
 						heading="// experience stream — established connections"
 						rows={[
-							{ head: "2023", cells: ["CRV", "senior-engineer", "ESTABLISHED"] },
-							{ head: "2023", cells: ["Bupa", "analyst-programmer", "ESTABLISHED"] },
+							{
+								head: "2023",
+								cells: ["CRV", "senior-engineer", "ESTABLISHED"],
+							},
+							{
+								head: "2023",
+								cells: ["Bupa", "analyst-programmer", "ESTABLISHED"],
+							},
 							{
 								head: "2021",
 								cells: ["GuestTraction", "full-stack", "ESTABLISHED"],

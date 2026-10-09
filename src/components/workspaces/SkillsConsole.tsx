@@ -139,9 +139,8 @@ export function SkillsConsole({
 	};
 
 	return (
-		<div
+		<section
 			className="sf"
-			role="group"
 			aria-roledescription="carousel"
 			aria-label="Capability domains"
 			onKeyDown={onKeyDown}
@@ -167,11 +166,21 @@ export function SkillsConsole({
 									<i className="hud-mark" data-pos="br" aria-hidden="true" />
 								</>
 							) : null}
-							<Icon className="sf-card-icon" strokeWidth={1.4} aria-hidden="true" />
+							<Icon
+								className="sf-card-icon"
+								strokeWidth={1.4}
+								aria-hidden="true"
+							/>
 							<span className="sf-card-label">{d.label}</span>
 							<span className="sf-card-level">{d.level}</span>
-							<span className="hud-progress-track sf-card-bar" aria-hidden="true">
-								<span className="hud-progress-fill" style={{ width: `${d.level}%` }} />
+							<span
+								className="hud-progress-track sf-card-bar"
+								aria-hidden="true"
+							>
+								<span
+									className="hud-progress-fill"
+									style={{ width: `${d.level}%` }}
+								/>
 							</span>
 						</div>
 					);
@@ -190,24 +199,50 @@ export function SkillsConsole({
 					<svg viewBox="0 0 480 480" aria-hidden="true" className="sf-dial-svg">
 						<defs>
 							<radialGradient id={`${titleId}-disc`} cx="50%" cy="45%" r="60%">
-								<stop offset="0%" style={{ stopColor: "var(--color-metal-strip-top)" }} />
-								<stop offset="100%" style={{ stopColor: "var(--color-metal-bottom)" }} />
+								<stop
+									offset="0%"
+									style={{ stopColor: "var(--color-metal-strip-top)" }}
+								/>
+								<stop
+									offset="100%"
+									style={{ stopColor: "var(--color-metal-bottom)" }}
+								/>
 							</radialGradient>
 							<radialGradient id={`${titleId}-knob`} cx="40%" cy="30%" r="75%">
-								<stop offset="0%" style={{ stopColor: "var(--color-metal-stroke-hot)" }} />
-								<stop offset="50%" style={{ stopColor: "var(--color-metal-top)" }} />
+								<stop
+									offset="0%"
+									style={{ stopColor: "var(--color-metal-stroke-hot)" }}
+								/>
+								<stop
+									offset="50%"
+									style={{ stopColor: "var(--color-metal-top)" }}
+								/>
 								<stop offset="100%" style={{ stopColor: "var(--color-bg)" }} />
 							</radialGradient>
 						</defs>
 						<circle className="sf-dial-halo" cx={CX} cy={CX} r="236" />
-						<circle className="sf-dial-disc" cx={CX} cy={CX} r="222" fill={`url(#${titleId}-disc)`} />
-						<g className="sf-dial-ring" style={{ transform: `rotate(${-sel * step360}deg)` }}>
+						<circle
+							className="sf-dial-disc"
+							cx={CX}
+							cy={CX}
+							r="222"
+							fill={`url(#${titleId}-disc)`}
+						/>
+						<g
+							className="sf-dial-ring"
+							style={{ transform: `rotate(${-sel * step360}deg)` }}
+						>
 							{domains.map((d, i) => (
 								<g key={d.id}>
 									<path
 										className="sf-dial-sector"
 										data-on={i === sel || undefined}
-										d={sector(i * step360 - step360 * 0.45, i * step360 + step360 * 0.45, R_IN, R_OUT)}
+										d={sector(
+											i * step360 - step360 * 0.45,
+											i * step360 + step360 * 0.45,
+											R_IN,
+											R_OUT,
+										)}
 									/>
 									<text
 										className="sf-dial-text"
@@ -227,7 +262,13 @@ export function SkillsConsole({
 							d={sector(-step360 / 2, step360 / 2, R_IN - 4, R_OUT + 8)}
 						/>
 						<circle className="sf-dial-well" cx={CX} cy={CX} r="96" />
-						<circle cx={CX} cy={CX} r="78" fill={`url(#${titleId}-knob)`} className="sf-dial-knob" />
+						<circle
+							cx={CX}
+							cy={CX}
+							r="78"
+							fill={`url(#${titleId}-knob)`}
+							className="sf-dial-knob"
+						/>
 					</svg>
 					<button
 						type="button"
@@ -241,10 +282,20 @@ export function SkillsConsole({
 					</button>
 				</div>
 				<div className="sf-turn">
-					<button type="button" className="hud-icon-button" onClick={() => step(-1)} aria-label="Previous domain">
+					<button
+						type="button"
+						className="hud-icon-button"
+						onClick={() => step(-1)}
+						aria-label="Previous domain"
+					>
 						<ChevronLeft aria-hidden="true" />
 					</button>
-					<button type="button" className="hud-icon-button" onClick={() => step(1)} aria-label="Next domain">
+					<button
+						type="button"
+						className="hud-icon-button"
+						onClick={() => step(1)}
+						aria-label="Next domain"
+					>
 						<ChevronRight aria-hidden="true" />
 					</button>
 				</div>
@@ -277,7 +328,10 @@ export function SkillsConsole({
 						<header className="hud-panel-header">
 							<div className="min-w-0">
 								<p className="hud-eyebrow">Capability</p>
-								<h2 id={`${titleId}-t`} className="font-display text-lg uppercase tracking-wider text-text">
+								<h2
+									id={`${titleId}-t`}
+									className="font-display text-lg uppercase tracking-wider text-text"
+								>
 									{current.label}
 								</h2>
 							</div>
@@ -306,6 +360,6 @@ export function SkillsConsole({
 					</section>
 				</div>
 			) : null}
-		</div>
+		</section>
 	);
 }

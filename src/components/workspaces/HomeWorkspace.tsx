@@ -16,10 +16,7 @@ import { BuildReadout } from "./BuildReadout";
  * The visible H1 is the operator line; it stays a real heading for SEO/a11y.
  */
 export async function HomeWorkspace() {
-	const [profile, projects] = await Promise.all([
-		getProfile(),
-		getProjects(),
-	]);
+	const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
 	const latest = projects[0];
 	const displayName = profile.name;
 	const displayRole = profile.role;

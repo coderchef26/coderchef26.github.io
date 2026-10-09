@@ -11,8 +11,18 @@ export type CareerEntry = {
 
 export const CAREER_LOG: CareerEntry[] = [
 	{ year: "2023", org: "CRV", role: "senior-engineer", state: "ACTIVE" },
-	{ year: "2023", org: "Bupa", role: "analyst-programmer", state: "ESTABLISHED" },
-	{ year: "2021", org: "GuestTraction", role: "full-stack", state: "ESTABLISHED" },
+	{
+		year: "2023",
+		org: "Bupa",
+		role: "analyst-programmer",
+		state: "ESTABLISHED",
+	},
+	{
+		year: "2021",
+		org: "GuestTraction",
+		role: "full-stack",
+		state: "ESTABLISHED",
+	},
 	{ year: "2017", org: "FDB", role: "developer", state: "ESTABLISHED" },
 	{ year: "2014", org: "USP", role: "developer", state: "ESTABLISHED" },
 	{ year: "2013", org: "DHL", role: "analyst", state: "ESTABLISHED" },

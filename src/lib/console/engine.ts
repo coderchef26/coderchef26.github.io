@@ -225,7 +225,10 @@ const COMMANDS: CommandSpec[] = [
 						...[...kb.domains]
 							.sort((a, b) => b.level - a.level)
 							.map((d) =>
-								out(`${d.label} ${d.level}% — ${d.summary}`, d.id.toUpperCase()),
+								out(
+									`${d.label} ${d.level}% — ${d.summary}`,
+									d.id.toUpperCase(),
+								),
 							),
 						sys("`skills <domain>` to drill in"),
 					],
@@ -337,7 +340,10 @@ const INTENTS: { test: RegExp; command: string }[] = [
 		test: /\b(degree|study|studied|education|qualif|certif|universit)/,
 		command: "education",
 	},
-	{ test: /\b(skills?|stack|languages?|tech|good at|know)\b/, command: "skills" },
+	{
+		test: /\b(skills?|stack|languages?|tech|good at|know)\b/,
+		command: "skills",
+	},
 	{
 		test: /\b(experience|career|worked|employ|jobs?|roles?)\b/,
 		command: "experience",
@@ -363,7 +369,8 @@ export function runCommand(raw: string, kb: ConsoleKnowledge): ConsoleResult {
 
 	// 3: plain English (only for multi-word input — a lone typo goes to 4).
 	const lower = input.toLowerCase();
-	const intent = rest.length > 0 ? INTENTS.find((i) => i.test.test(lower)) : undefined;
+	const intent =
+		rest.length > 0 ? INTENTS.find((i) => i.test.test(lower)) : undefined;
 	if (intent) {
 		const spec = BY_WORD.get(intent.command);
 		if (spec) {
@@ -401,9 +408,7 @@ export function complete(raw: string, kb: ConsoleKnowledge): string | null {
 
 	/** Unique hit, else the longest common prefix of all hits (shell-style). */
 	const uniq = (cands: string[], prefix: string) => {
-		const hits = Array.from(
-			new Set(cands.filter((c) => c.startsWith(prefix))),
-		);
+		const hits = Array.from(new Set(cands.filter((c) => c.startsWith(prefix))));
 		if (hits.length === 0) return null;
 		if (hits.length === 1) return hits[0];
 		let lcp = hits[0];
@@ -425,9 +430,11 @@ export function complete(raw: string, kb: ConsoleKnowledge): string | null {
 	const spec = BY_WORD.get(head.toLowerCase());
 	const prefix = (arg ?? "").toLowerCase();
 	let cands: string[] = [];
-	if (spec?.name === "open") cands = kb.routes.map((r) => r.label.toLowerCase());
+	if (spec?.name === "open")
+		cands = kb.routes.map((r) => r.label.toLowerCase());
 	else if (spec?.name === "project") cands = kb.projects.map((p) => p.slug);
-	else if (spec?.name === "skills") cands = kb.domains.map((d) => d.id.toLowerCase());
+	else if (spec?.name === "skills")
+		cands = kb.domains.map((d) => d.id.toLowerCase());
 	const hit = uniq(cands, prefix);
 	return hit ? `${head} ${hit}` : null;
 }

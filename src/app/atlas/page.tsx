@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AtlasConsole } from "@/components/workspaces/AtlasConsole";
+import type { ConsoleKnowledge } from "@/lib/console/engine";
 import {
 	getEducation,
 	getExperience,
@@ -8,7 +9,6 @@ import {
 	getSkillDomains,
 	getSkills,
 } from "@/lib/content/provider";
-import type { ConsoleKnowledge } from "@/lib/console/engine";
 import { NAV_ITEMS } from "@/lib/nav";
 
 export const metadata: Metadata = {

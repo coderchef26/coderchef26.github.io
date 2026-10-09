@@ -85,7 +85,10 @@ export async function EducationWorkspace() {
 									animated
 									rows={[
 										{ head: "SCAN", cells: ["record store", "0 entries"] },
-										{ head: "STAT", cells: ["awaiting input", "NO RECORDS ON FILE"] },
+										{
+											head: "STAT",
+											cells: ["awaiting input", "NO RECORDS ON FILE"],
+										},
 										{
 											head: "NOTE",
 											cells: [
@@ -103,8 +106,8 @@ export async function EducationWorkspace() {
 						<Rise>
 							<Panel eyebrow="Meanwhile">
 								<p className="hud-prose">
-									The verifiable record of what I&apos;ve built and where I&apos;ve
-									worked lives in the{" "}
+									The verifiable record of what I&apos;ve built and where
+									I&apos;ve worked lives in the{" "}
 									<a className="hud-link" href="/experience">
 										experience terminal
 									</a>{" "}

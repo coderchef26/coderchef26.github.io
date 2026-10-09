@@ -122,11 +122,7 @@ export interface Skill {
 // ---------------------------------------------------------------------------
 
 /** What kind of record this is — drives the ledger's tag column. */
-export type CredentialKind =
-	| "degree"
-	| "diploma"
-	| "certificate"
-	| "course";
+export type CredentialKind = "degree" | "diploma" | "certificate" | "course";
 
 /**
  * One row of the training ledger: a qualification, certification or
@@ -173,11 +169,7 @@ export interface Post {
 // Resume engine
 // ---------------------------------------------------------------------------
 
-export type ResumeStageKey =
-	| "SCANNING"
-	| "MATCHING"
-	| "BUILDING"
-	| "EXPORTING";
+export type ResumeStageKey = "SCANNING" | "MATCHING" | "BUILDING" | "EXPORTING";
 
 export interface ResumeStage {
 	key: ResumeStageKey;

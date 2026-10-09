@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { NAV_ITEMS } from "@/lib/nav";
 import { ViewTransitionLink } from "@/components/motion/ViewTransitionLink";
+import { NAV_ITEMS } from "@/lib/nav";
 
 /**
  * Persistent dock - the video's bottom icon row (plan 4).

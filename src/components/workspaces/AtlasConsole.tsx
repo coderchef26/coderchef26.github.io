@@ -1,16 +1,16 @@
 "use client";
 
+import { CornerDownLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CornerDownLeft } from "lucide-react";
 import { DisplayTitle, Panel, StatusTable } from "@/components/hud";
 import { Rise, Workspace } from "@/components/motion/Workspace";
 import {
 	COMMAND_LIST,
-	complete,
-	runCommand,
 	type ConsoleKnowledge,
 	type ConsoleLine,
+	complete,
+	runCommand,
 } from "@/lib/console/engine";
 
 /** Scrollback cap — keeps DOM bounded no matter how long a session runs. */

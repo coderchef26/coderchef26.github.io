@@ -211,10 +211,22 @@
 		width: 100%;
 	}
 
-	.hud-mark[data-pos="tl"] { top: -7px; left: -7px; }
-	.hud-mark[data-pos="tr"] { top: -7px; right: -7px; }
-	.hud-mark[data-pos="bl"] { bottom: -7px; left: -7px; }
-	.hud-mark[data-pos="br"] { bottom: -7px; right: -7px; }
+	.hud-mark[data-pos="tl"] {
+		top: -7px;
+		left: -7px;
+	}
+	.hud-mark[data-pos="tr"] {
+		top: -7px;
+		right: -7px;
+	}
+	.hud-mark[data-pos="bl"] {
+		bottom: -7px;
+		left: -7px;
+	}
+	.hud-mark[data-pos="br"] {
+		bottom: -7px;
+		right: -7px;
+	}
 
 	/* ---- Radar widget ---- */
 	.hud-radar {
@@ -525,8 +537,7 @@
 
 	@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
 		.ws-tilt {
-			transform: perspective(1400px)
-				rotateX(calc(var(--tilt-y, 0) * -1.1deg))
+			transform: perspective(1400px) rotateX(calc(var(--tilt-y, 0) * -1.1deg))
 				rotateY(calc(var(--tilt-x, 0) * 1.1deg));
 			transform-style: preserve-3d;
 			transition: transform 180ms linear;
@@ -781,7 +792,8 @@
 	.hud-link {
 		color: var(--color-accent);
 		text-decoration: none;
-		border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+		border-bottom: 1px solid
+			color-mix(in srgb, var(--color-accent) 40%, transparent);
 		transition: border-color 160ms var(--ease-hud);
 	}
 
@@ -1009,7 +1021,8 @@
 		background: var(--color-panel-well);
 		border: 1px solid var(--color-stroke);
 		border-radius: var(--radius-pill);
-		transition: border-color var(--dur-tap) var(--ease-hud),
+		transition:
+			border-color var(--dur-tap) var(--ease-hud),
 			box-shadow var(--dur-tap) var(--ease-hud);
 	}
 
@@ -1066,7 +1079,8 @@
 		border: 1px solid var(--color-stroke);
 		border-radius: var(--radius-pill);
 		cursor: pointer;
-		transition: color var(--dur-tap) var(--ease-hud),
+		transition:
+			color var(--dur-tap) var(--ease-hud),
 			border-color var(--dur-tap) var(--ease-hud),
 			transform var(--dur-tap) var(--ease-hud);
 	}
@@ -1151,7 +1165,8 @@
 		background: var(--color-panel);
 		border: 1px solid var(--color-stroke);
 		border-radius: var(--radius-panel);
-		transition: border-color var(--dur-tap) var(--ease-hud),
+		transition:
+			border-color var(--dur-tap) var(--ease-hud),
 			transform var(--dur-tap) var(--ease-hud);
 	}
 
@@ -1159,14 +1174,14 @@
 		text-align: right;
 	}
 
-	.dossier-nav[data-dir="next"] .hud-eyebrow {
-		justify-self: end;
-	}
-
 	.dossier-nav .hud-eyebrow {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1);
+	}
+
+	.dossier-nav[data-dir="next"] .hud-eyebrow {
+		justify-self: end;
 	}
 
 	.dossier-nav[data-empty] {
@@ -1248,6 +1263,7 @@
 		border: 3px solid var(--color-metal-stroke);
 		border-radius: var(--radius-panel);
 		background: linear-gradient(
+			to bottom,
 			var(--color-metal-top),
 			var(--color-metal-bottom) 78%
 		);
@@ -1277,6 +1293,7 @@
 	.tile-engraved-label {
 		padding: var(--space-2) var(--space-3);
 		background: linear-gradient(
+			to bottom,
 			var(--color-metal-strip-top),
 			var(--color-metal-strip-bottom)
 		);
@@ -1321,10 +1338,7 @@
 		padding: var(--space-3) var(--space-4);
 		border: 3px solid var(--color-metal-stroke);
 		border-radius: var(--radius-panel);
-		background: linear-gradient(
-			hsl(300 4% 9%),
-			var(--color-metal-bottom)
-		);
+		background: linear-gradient(hsl(300 4% 9%), var(--color-metal-bottom));
 	}
 
 	.home-strip-cell {
@@ -1375,6 +1389,7 @@
 		bottom: 0;
 		height: 6px;
 		background: linear-gradient(
+			to bottom,
 			var(--color-metal-stroke-hot),
 			var(--color-metal-bottom)
 		);
@@ -1424,6 +1439,7 @@
 		border: 3px solid var(--color-metal-stroke-hot);
 		border-radius: var(--radius-panel);
 		background: linear-gradient(
+			to bottom,
 			var(--color-metal-strip-top),
 			var(--color-metal-bottom)
 		);
@@ -1640,6 +1656,7 @@
 		border: 3px solid var(--color-metal-ink);
 		border-radius: var(--radius-panel);
 		background: linear-gradient(
+			to bottom,
 			var(--color-metal-strip-top),
 			var(--color-metal-bottom)
 		);
@@ -1711,12 +1728,18 @@
 		padding: 0.55rem 1.1rem;
 		border: 2px solid var(--color-metal-stroke-hot);
 		border-radius: 999px;
-		background: linear-gradient(var(--color-metal-top), var(--color-metal-bottom));
+		background: linear-gradient(
+			to bottom,
+			var(--color-metal-top),
+			var(--color-metal-bottom)
+		);
 		color: var(--color-metal-ink);
 		font-size: 0.8rem;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
-		transition: box-shadow 0.2s, border-color 0.2s;
+		transition:
+			box-shadow 0.2s,
+			border-color 0.2s;
 	}
 	.hud-button:hover,
 	.hud-button:focus-visible {
@@ -1740,7 +1763,9 @@
 		background: rgb(0 0 0 / 0.35);
 		color: inherit;
 		font: inherit;
-		transition: box-shadow 0.2s, border-color 0.2s;
+		transition:
+			box-shadow 0.2s,
+			border-color 0.2s;
 	}
 	.hud-field input:focus-visible,
 	.hud-field textarea:focus-visible {

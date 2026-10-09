@@ -31,7 +31,6 @@ export function Toast({
 	return (
 		<output
 			className={`hud-toast ${animClass} ${className}`}
-			role="status"
 			aria-live="polite"
 		>
 			{context || meta ? (

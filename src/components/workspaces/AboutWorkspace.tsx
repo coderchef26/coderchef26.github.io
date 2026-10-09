@@ -68,9 +68,7 @@ export async function AboutWorkspace() {
 					<Rise>
 						<Panel eyebrow="Subject" title={profile.name} marked>
 							<p className="hud-prose">{profile.role}</p>
-							{profile.bio ? (
-								<p className="hud-prose">{profile.bio}</p>
-							) : null}
+							{profile.bio ? <p className="hud-prose">{profile.bio}</p> : null}
 							<p className="hud-prose">
 								Current posting:{" "}
 								{current ? `${current.org} — ${current.role}` : "unlisted"}.
@@ -135,8 +133,8 @@ export async function AboutWorkspace() {
 								]}
 							/>
 							<p className="hud-meter-note mt-[var(--space-3)]">
-								Computed from the same records that drive /experience,
-								/projects and /skills.
+								Computed from the same records that drive /experience, /projects
+								and /skills.
 							</p>
 						</Panel>
 					</Rise>

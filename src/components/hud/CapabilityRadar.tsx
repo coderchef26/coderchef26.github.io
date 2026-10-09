@@ -104,8 +104,16 @@ export function CapabilityRadar({
 						cy={CY}
 						r={R}
 					>
-						<stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.3" />
-						<stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0" />
+						<stop
+							offset="0%"
+							stopColor="var(--color-accent)"
+							stopOpacity="0.3"
+						/>
+						<stop
+							offset="100%"
+							stopColor="var(--color-accent)"
+							stopOpacity="0"
+						/>
 					</radialGradient>
 				</defs>
 
@@ -134,7 +142,8 @@ export function CapabilityRadar({
 					/>
 				))}
 
-				{/* Ambient sweep — rotates about the centre, CSS-only */}
+				{/* Ambient sweep — rotates about the centre, CSS-only, purely decorative */}
+				{/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: <g> has no tabindex/handlers, not focusable; the chart's text alternative is the parent svg's role="img" aria-label */}
 				<g className="hud-capradar-sweep" aria-hidden="true">
 					<path
 						d={`M${CX},${CY} L${sweepStart.x},${sweepStart.y} A${R},${R} 0 0,1 ${sweepEnd.x},${sweepEnd.y} Z`}

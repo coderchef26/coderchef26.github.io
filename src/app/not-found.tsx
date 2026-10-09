@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { Radar } from "lucide-react";
+import type { Metadata } from "next";
 import { DisplayTitle, Panel, TerminalWell } from "@/components/hud";
 import { ViewTransitionLink } from "@/components/motion/ViewTransitionLink";
 import { Rise, Workspace } from "@/components/motion/Workspace";

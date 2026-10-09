@@ -27,11 +27,7 @@ export function TerminalWell({
 	className?: string;
 	children?: React.ReactNode;
 }) {
-	const wellClass = [
-		"hud-well",
-		animated ? "hud-well-animated" : "",
-		className,
-	]
+	const wellClass = ["hud-well", animated ? "hud-well-animated" : "", className]
 		.filter(Boolean)
 		.join(" ");
 
@@ -40,7 +36,9 @@ export function TerminalWell({
 			{heading ? (
 				<div
 					className="hud-well-row text-text-dim"
-					style={animated ? ({ "--row-i": 0 } as React.CSSProperties) : undefined}
+					style={
+						animated ? ({ "--row-i": 0 } as React.CSSProperties) : undefined
+					}
 				>
 					{heading}
 				</div>
@@ -48,6 +46,7 @@ export function TerminalWell({
 			{rows?.map((row, i) => (
 				<div
 					className="hud-well-row"
+					// biome-ignore lint/suspicious/noArrayIndexKey: rows are a plain array with no stable id, order never changes after mount
 					key={`${row.head}-${row.cells[0]}-${i}`}
 					style={
 						animated

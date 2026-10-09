@@ -32,9 +32,7 @@ export function ProgressStrip({
 					<h3 className="font-display text-lg uppercase tracking-wider text-text truncate">
 						{title}
 					</h3>
-					{subtitle ? (
-						<p className="hud-eyebrow truncate">{subtitle}</p>
-					) : null}
+					{subtitle ? <p className="hud-eyebrow truncate">{subtitle}</p> : null}
 				</div>
 			</div>
 			<div

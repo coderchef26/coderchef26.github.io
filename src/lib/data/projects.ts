@@ -58,10 +58,7 @@ export const PROJECTS: Project[] = [
 		caption: "Voice-driven portfolio AI",
 		year: "2025",
 		stack: ["Web Speech API", "NLP", "React"],
-		highlights: [
-			"Speech synthesis + recognition",
-			"Context-aware navigation",
-		],
+		highlights: ["Speech synthesis + recognition", "Context-aware navigation"],
 	},
 	{
 		id: "resume-engine",

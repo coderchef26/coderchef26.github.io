@@ -1,8 +1,8 @@
-import { StatusBar } from "./StatusBar";
-import { Dock } from "./Dock";
-import { Ambient } from "./Ambient";
-import { PointerBus } from "./PointerBus";
 import { ToastRegion } from "@/components/hud";
+import { Ambient } from "./Ambient";
+import { Dock } from "./Dock";
+import { PointerBus } from "./PointerBus";
+import { StatusBar } from "./StatusBar";
 
 /**
  * CoderChef OS Shell - the one and only layout frame.

@@ -29,13 +29,25 @@ export function ContactForm({ email }: { email?: string }) {
 		(async () => {
 			if (email) {
 				window.location.href = `mailto:${email}?subject=${encodeURIComponent(`Message from ${name}`)}&body=${encodeURIComponent(body)}`;
-				addToast({ message: "Message ready", context: "Mail client opened", level: "ok" });
+				addToast({
+					message: "Message ready",
+					context: "Mail client opened",
+					level: "ok",
+				});
 			} else {
 				try {
 					await navigator.clipboard.writeText(body);
-					addToast({ message: "Copied to clipboard", context: "No public email configured", level: "info" });
+					addToast({
+						message: "Copied to clipboard",
+						context: "No public email configured",
+						level: "info",
+					});
 				} catch {
-					addToast({ message: "Copy failed", context: "Select and copy manually", level: "warn" });
+					addToast({
+						message: "Copy failed",
+						context: "Select and copy manually",
+						level: "warn",
+					});
 				}
 			}
 			setStage(null);
@@ -52,15 +64,31 @@ export function ContactForm({ email }: { email?: string }) {
 		>
 			<label className="hud-field">
 				<span className="hud-eyebrow">Name</span>
-				<input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+				<input
+					required
+					value={name}
+					onChange={(e) => setName(e.target.value)}
+					autoComplete="name"
+				/>
 			</label>
 			<label className="hud-field">
 				<span className="hud-eyebrow">Reply address</span>
-				<input required type="email" value={from} onChange={(e) => setFrom(e.target.value)} autoComplete="email" />
+				<input
+					required
+					type="email"
+					value={from}
+					onChange={(e) => setFrom(e.target.value)}
+					autoComplete="email"
+				/>
 			</label>
 			<label className="hud-field">
 				<span className="hud-eyebrow">Message</span>
-				<textarea required rows={6} value={message} onChange={(e) => setMessage(e.target.value)} />
+				<textarea
+					required
+					rows={6}
+					value={message}
+					onChange={(e) => setMessage(e.target.value)}
+				/>
 			</label>
 			<div>
 				<button type="submit" className="hud-button" disabled={sending}>

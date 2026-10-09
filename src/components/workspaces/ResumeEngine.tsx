@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { FileDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
 	DisplayTitle,
 	Panel,
@@ -70,9 +70,7 @@ export function ResumeEngine({
 		setReady(false);
 		setStageIndex(0);
 		setStageProgress(0);
-		setLog([
-			{ head: "//", cells: ["resume engine — generation started"] },
-		]);
+		setLog([{ head: "//", cells: ["resume engine — generation started"] }]);
 
 		let stage = 0;
 		let progress = 0;
@@ -156,8 +154,7 @@ export function ResumeEngine({
 							subtitle={
 								ready
 									? "Latest export available in the vault"
-									: (currentStage?.subtitle ??
-										"Awaiting a target role to scan")
+									: (currentStage?.subtitle ?? "Awaiting a target role to scan")
 							}
 							progress={running || ready ? overall : 0}
 							version={ready ? nextVersion : `${nextVersion}-draft`}
