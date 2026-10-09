@@ -39,7 +39,7 @@ export default function HolographicHero() {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center p-8">
-      {/* Main Content Grid - Tony Stark Phone Layout */}
+      {/* Main Content Grid - command-center layout */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         
         {/* Left Panel - System Information */}
@@ -76,7 +76,7 @@ export default function HolographicHero() {
               <HolographicText variant="data">
                 ACTIVE PROTOCOLS
               </HolographicText>
-              {['ATLAS', 'JARVIS', 'FRIDAY'].map((protocol, index) => (
+              {['ATLAS', 'SENTRY', 'FORGE'].map((protocol, index) => (
                 <div key={protocol} className="flex items-center space-x-2">
                   <motion.div
                     className="w-2 h-2 rounded-full bg-green-400"

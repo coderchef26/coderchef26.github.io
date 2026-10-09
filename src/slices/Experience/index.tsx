@@ -13,6 +13,8 @@ import { componentStyles } from "@/lib/theme/components";
 import { themeColors, themeEffects } from "@/lib/theme/colors";
 import { animationPresets } from "@/lib/animations/slice-animations";
 import { sliceHelpers } from "@/lib/utils/slice-helpers";
+import HolographicCard from "@/components/ui/HolographicCard";
+import HolographicText from "@/components/ui/HolographicText";
 
 /**
  * Props for `Experience`.
@@ -185,108 +187,110 @@ const Experience: FC<ExperienceProps> = ({ slice }) => {
                 </div>
 
                 {/* Experience Card */}
-                <div className={`p-6 rounded-xl bg-gradient-to-br ${themeColors.cardBg} ${themeEffects.backdropBlur} ${themeColors.border} border ${themeEffects.transition} hover:${themeColors.borderHover} hover:shadow-lg hover:shadow-cyan-500/10`}>
+                <HolographicCard 
+                  variant="elevated"
+                  title={exp.job_title}
+                  subtitle={`${exp.company_name} • ${exp.startdate} - ${exp.is_current ? 'Present' : exp.enddate}`}
+                  className="experience-timeline-card"
+                >
                   <div className="flex flex-col lg:flex-row gap-6">
                     {/* Company Info & Role */}
                     <div className="flex-1">
                       <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <h3 className={`${componentStyles.subheading} mb-1`}>
-                            {exp.job_title}
-                          </h3>
-                          <div className="flex items-center gap-3">
-                            <p className={`${themeColors.primary} text-lg font-medium`}>
-                              {exp.company_name}
-                            </p>
-                            {exp.company_website && (
-                              <a 
-                                href={exp.company_website}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`${themeColors.secondary} hover:${themeColors.primary} ${themeEffects.transition}`}
-                              >
-                                <FaLink className="w-4 h-4" />
-                              </a>
-                            )}
-                          </div>
+                        <div className="flex items-center gap-3">
+                          {exp.company_website && (
+                            <a 
+                              href={exp.company_website}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`${themeColors.secondary} hover:${themeColors.primary} ${themeEffects.transition}`}
+                            >
+                              <FaLink className="w-4 h-4" />
+                            </a>
+                          )}
+                          <HolographicText variant="command" className="text-cyan-400">
+                            VIEW COMPANY PROFILE
+                          </HolographicText>
                         </div>
                         
                         <div className="flex flex-col items-end gap-2">
                           {exp.work_type && (
-                            <span className={`px-3 py-1 text-sm rounded-full bg-${getWorkTypeColor(exp.work_type)}-500/20 text-${getWorkTypeColor(exp.work_type)}-400 border border-${getWorkTypeColor(exp.work_type)}-500/30`}>
-                              {exp.work_type}
-                            </span>
+                            <HolographicText variant="command" className="text-purple-400">
+                              {exp.work_type.toUpperCase()}
+                            </HolographicText>
                           )}
                           {exp.is_current && (
-                            <span className="px-3 py-1 text-xs rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
-                              Current
-                            </span>
+                            <HolographicText variant="command" className="text-green-400 animate-pulse">
+                              ● ACTIVE EMPLOYMENT
+                            </HolographicText>
                           )}
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
                         {exp.company_location && (
-                          <div className={`flex items-center gap-2 ${themeColors.secondary} text-sm`}>
-                            <FaMapMarkerAlt className="w-4 h-4 flex-shrink-0" />
-                            <span>{exp.company_location}</span>
+                          <div className="flex items-center gap-2">
+                            <FaMapMarkerAlt className="w-4 h-4 flex-shrink-0 text-cyan-500" />
+                            <HolographicText variant="data">{exp.company_location}</HolographicText>
                           </div>
                         )}
                         
-                        <div className={`flex items-center gap-2 ${themeColors.secondary} text-sm`}>
-                          <FaCalendarAlt className="w-4 h-4 flex-shrink-0" />
-                          <span>{formatDateRange(exp.startdate, exp.enddate, exp.is_current)}</span>
+                        <div className="flex items-center gap-2">
+                          <FaCalendarAlt className="w-4 h-4 flex-shrink-0 text-cyan-500" />
+                          <HolographicText variant="data">{formatDateRange(exp.startdate, exp.enddate, exp.is_current)}</HolographicText>
                         </div>
                         
                         {exp.startdate && (
-                          <div className={`flex items-center gap-2 ${themeColors.secondary} text-sm`}>
-                            <FaClock className="w-4 h-4 flex-shrink-0" />
-                            <span>{calculateDuration(exp.startdate, exp.enddate, exp.is_current)}</span>
+                          <div className="flex items-center gap-2">
+                            <FaClock className="w-4 h-4 flex-shrink-0 text-cyan-500" />
+                            <HolographicText variant="data">{calculateDuration(exp.startdate, exp.enddate, exp.is_current)}</HolographicText>
                           </div>
                         )}
                         
                         {exp.department && (
-                          <div className={`flex items-center gap-2 ${themeColors.secondary} text-sm`}>
-                            <FaBuilding className="w-4 h-4 flex-shrink-0" />
-                            <span>{exp.department}</span>
+                          <div className="flex items-center gap-2">
+                            <FaBuilding className="w-4 h-4 flex-shrink-0 text-cyan-500" />
+                            <HolographicText variant="data">{exp.department}</HolographicText>
                           </div>
                         )}
                         
                         {exp.work_model && (
-                          <div className={`flex items-center gap-2 ${themeColors.secondary} text-sm`}>
-                            <FaBriefcase className="w-4 h-4 flex-shrink-0" />
-                            <span>{exp.work_model}</span>
+                          <div className="flex items-center gap-2">
+                            <FaBriefcase className="w-4 h-4 flex-shrink-0 text-cyan-500" />
+                            <HolographicText variant="data">{exp.work_model}</HolographicText>
                           </div>
                         )}
                         
                         {exp.seniority_level && (
-                          <div className={`px-3 py-1 text-xs rounded-full bg-slate-700/50 ${themeColors.secondary} border border-slate-600`}>
-                            {exp.seniority_level}
-                          </div>
+                          <HolographicText variant="command" className="text-blue-400">
+                            {exp.seniority_level.toUpperCase()}
+                          </HolographicText>
                         )}
                       </div>
 
                       {/* Role Summary */}
                       {exp.role_summary && (
-                        <div className={`mb-4 ${themeColors.secondary} text-sm leading-relaxed`}>
-                          {exp.role_summary}
+                        <div className="mb-4">
+                          <HolographicText variant="body" className="leading-relaxed">
+                            {exp.role_summary}
+                          </HolographicText>
                         </div>
                       )}
 
                       {/* Projects Delivered */}
                       {exp.projects_delivered && exp.projects_delivered > 0 && (
-                        <div className="mb-4 p-3 bg-slate-700/20 rounded-lg inline-block">
-                          <div className="text-xs text-slate-400 mb-1">Projects Delivered</div>
-                          <div className="text-2xl font-bold text-cyan-400">{exp.projects_delivered}</div>
+                        <div className="mb-4 p-3 bg-slate-700/20 rounded-lg inline-block border border-cyan-500/20">
+                          <HolographicText variant="caption" className="mb-1">PROJECTS DELIVERED</HolographicText>
+                          <HolographicText variant="heading" className="text-2xl text-cyan-400">{exp.projects_delivered}</HolographicText>
                         </div>
                       )}
 
                       {/* Key Achievements */}
                       {exp.key_achievements && exp.key_achievements.length > 0 && (
                         <div className="space-y-3">
-                          <div className={`flex items-center gap-2 ${themeColors.primary}`}>
-                            <FaTrophy className="w-4 h-4" />
-                            <span className="text-sm font-medium">Key Achievements</span>
+                          <div className="flex items-center gap-2">
+                            <FaTrophy className="w-4 h-4 text-yellow-500" />
+                            <HolographicText variant="command" className="text-yellow-400">KEY ACHIEVEMENTS</HolographicText>
                           </div>
                           <div className="grid gap-3">
                             {exp.key_achievements.slice(0, 3).map((achievement: any, achIndex: number) => (
@@ -331,7 +335,7 @@ const Experience: FC<ExperienceProps> = ({ slice }) => {
                       )}
                     </div>
                   </div>
-                </div>
+                </HolographicCard>
               </motion.div>
             ))}
           </div>

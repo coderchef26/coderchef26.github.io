@@ -191,7 +191,7 @@ export default function AtlasHero() {
       <header className="absolute top-0 left-0 right-0 z-20 p-4" role="banner">
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-4">
-            <CoderChefLogo size="sm" animate={!config.accessibility.reducedMotion} />
+            <CoderChefLogo size={40} animated={!config.accessibility.reducedMotion} />
             <div className="text-xs text-cyan-400">
               <div className="font-semibold">ATLAS PROTOCOL</div>
               <div className="opacity-70" role="status" aria-live="polite">

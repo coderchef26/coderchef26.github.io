@@ -19,7 +19,7 @@ interface HolographicGrid3DProps {
 // 3D Grid Lines Component
 function GridLines({ size = 20, divisions = 20, color = "#00d4ff", opacity = 0.3, animated = true, perspective = true }) {
   const gridRef = useRef<THREE.Group>(null);
-  const materialRef = useRef<THREE.LineBasicMaterial>(null);
+  const lineRef = useRef<any>(null);
 
   // Generate grid points for perspective grid
   const { lines, perspectiveLines } = useMemo(() => {
@@ -64,13 +64,9 @@ function GridLines({ size = 20, divisions = 20, color = "#00d4ff", opacity = 0.3
 
   // Animation loop
   useFrame((state) => {
-    if (animated && gridRef.current && materialRef.current) {
-      // Pulsing opacity effect
-      const time = state.clock.elapsedTime;
-      const pulseOpacity = opacity + Math.sin(time * 2) * 0.1;
-      materialRef.current.opacity = Math.max(0.1, pulseOpacity);
-
+    if (animated && gridRef.current) {
       // Subtle rotation for depth
+      const time = state.clock.elapsedTime;
       gridRef.current.rotation.y = Math.sin(time * 0.1) * 0.02;
       
       // Gentle floating effect
@@ -89,7 +85,7 @@ function GridLines({ size = 20, divisions = 20, color = "#00d4ff", opacity = 0.3
           lineWidth={1}
           transparent
           opacity={opacity}
-          ref={index === 0 ? materialRef : undefined}
+          ref={index === 0 ? lineRef : undefined}
         />
       ))}
 

@@ -98,7 +98,7 @@ export const AzmaraLoader = ({
 							animate={{ opacity: 1, width: "auto" }}
 							transition={{ delay: 3.6, duration: 0.8 }}
 						>
-							{">"} Arc Reactor online...
+							{">"} Reactor core online...
 						</motion.div>
 						<motion.div
 							className="text-green-400 animate-pulse"

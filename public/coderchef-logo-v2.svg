@@ -1,0 +1,81 @@
+<svg width="800" height="600" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <!-- Gradients -->
+  <radialGradient id="arcGlow" cx="50%" cy="50%" r="50%">
+   <stop offset="0%" stop-color="#00E5FF"></stop>
+   <stop offset="100%" stop-color="#0099CC"></stop>
+  </radialGradient>
+
+  <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+   <stop offset="0%" stop-color="#00E5FF"></stop>
+   <stop offset="100%" stop-color="#0099CC"></stop>
+  </linearGradient>
+
+  <!-- Glow filter -->
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>
+    <feMerge>
+      <feMergeNode in="blur"></feMergeNode>
+      <feMergeNode in="SourceGraphic"></feMergeNode>
+    </feMerge>
+  </filter>
+
+  <!-- Pulsing gradient for core -->
+  <radialGradient id="pulseGrad" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#00E5FF">
+      <animate attributeName="stop-opacity" values="1;0.4;1" dur="2s" repeatCount="indefinite"></animate>
+    </stop>
+    <stop offset="100%" stop-color="#0099CC" stop-opacity="0"></stop>
+  </radialGradient>
+ </defs>
+
+ <g>
+  <!-- Reverse tick overlay shape (now behind text) -->
+  <path transform="rotate(-178.981 409.652 249.573)" fill="url(#arcGlow)" fill-opacity="0.1" stroke="url(#arcGlow)" stroke-width="0" filter="url(#glow)" d="m237.64867,287.58665c139.5742,-106.3371
+           100.17179,-90.77204 45.53651,-16.88103
+           l298.47088,-5.09136l-344.0074,21.97239z">
+    <animate attributeName="fill-opacity" values="0.2;0.5;0.2" dur="4s" repeatCount="indefinite"></animate>
+  </path>
+
+  <!-- Arc Reactor - C shaped -->
+  <g>
+   <path transform="rotate(180 193.762 246.128)" stroke-width="8" stroke="url(#arcGlow)" fill="none" stroke-linecap="round" filter="url(#glow)" d="m173.76211,206.12848a40,40 0 1 1 0,80"></path>
+   <path transform="rotate(180 201.262 246.128)" stroke-width="3" stroke="url(#arcGlow)" fill="none" stroke-linecap="round" filter="url(#glow)" d="m188.76214,221.12848a25,25 0 1 1 0,50"></path>
+   <circle cx="213.762" cy="246.128" r="14"
+        fill="#00E5FF"
+        opacity="0.2"
+        filter="url(#glow)" />
+
+   <circle cx="213.762" cy="246.128" r="10"
+        fill="url(#pulseGrad)"
+        stroke="url(#arcGlow)"
+        stroke-width="2"
+        filter="url(#glow)">
+  <animate attributeName="r" values="10;12;10" dur="2s" repeatCount="indefinite" />
+</circle>
+
+ <g stroke-width="2" stroke="#00E5FF" filter="url(#glow)">
+  <g transform="rotate(0 213.762 246.128)">
+    <animateTransform attributeName="transform"
+                      attributeType="XML"
+                      type="rotate"
+                      from="0 213.762 246.128"
+                      to="360 213.762 246.128"
+                      dur="6s"
+                      repeatCount="indefinite" />
+    <!-- Radial lines orbiting outside the core -->
+<line x1="213.762" y1="232.128" x2="213.762" y2="216.128" /> <!-- Up -->
+<line x1="227.762" y1="246.128" x2="243.762" y2="246.128" /> <!-- Right -->
+<line x1="213.762" y1="260.128" x2="213.762" y2="276.128" /> <!-- Down -->
+<line x1="199.762" y1="246.128" x2="183.762" y2="246.128" /> <!-- Left -->
+
+  </g>
+</g>
+
+  <!-- Main Text (now above everything) -->
+  <text font-style="normal" transform="matrix(0.734116 0 0 0.733296 73.4815 61.0744)" fill="url(#lineGradient)" stroke="none" font-weight="bold" font-size="48" font-family="Orbitron, sans-serif" y="276.12848" x="227.62051" filter="url(#glow)">
+    CODERCHEF26
+  </text>
+
+ </g>
+</svg>

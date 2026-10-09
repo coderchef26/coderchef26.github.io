@@ -24,7 +24,7 @@ export interface AtlasConfig {
 		welcomeMessage: boolean;
 	};
 	ui: {
-		theme: "jarvis" | "atlas" | "stark";
+		theme: "command" | "atlas" | "classic";
 		effects: boolean;
 		hud: boolean;
 		particles: boolean;
@@ -52,7 +52,7 @@ export const defaultAtlasConfig: AtlasConfig = {
 		welcomeMessage: true,
 	},
 	ui: {
-		theme: "jarvis",
+		theme: "command",
 		effects: true,
 		hud: true,
 		particles: true,

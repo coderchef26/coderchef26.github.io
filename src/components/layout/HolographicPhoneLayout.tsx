@@ -48,7 +48,7 @@ export default function HolographicPhoneLayout({
 
   return (
     <div className={`relative min-h-screen overflow-hidden ${className}`}>
-      {/* Tony Stark Phone UI Background System */}
+      {/* Command-center background system */}
       <div className="fixed inset-0 z-0">
         {/* Charcoal Gray Smart Glass Base */}
         <div 
@@ -189,7 +189,7 @@ export default function HolographicPhoneLayout({
         <div className="w-8 h-8 border-r-2 border-b-2 border-cyan-400 opacity-60" />
       </div>
 
-      {/* Status Bar - Tony Stark Style */}
+      {/* Status Bar - command-center style */}
       <div className="fixed top-0 left-0 right-0 z-30 p-4">
         <div className="max-w-screen-xl mx-auto flex justify-between items-center">
           <div className="flex items-center space-x-4">
@@ -223,7 +223,7 @@ export default function HolographicPhoneLayout({
         <div className="max-w-screen-xl mx-auto">
           <div className="text-center">
             <div className="text-xs text-cyan-400/60 font-mono uppercase tracking-wider">
-              JARVIS INTERFACE v2.1.0
+              CODERCHEF OS INTERFACE v2.1.0
             </div>
           </div>
         </div>

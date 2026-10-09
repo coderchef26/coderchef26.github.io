@@ -4,7 +4,7 @@
  * Eliminates repeated utility code across slice components
  */
 
-import { isFilled } from '@prismicio/client';
+import { isFilled, asText } from '@prismicio/client';
 
 // Common data extraction patterns
 export const sliceHelpers = {
@@ -25,8 +25,13 @@ export const sliceHelpers = {
     try {
       if (!field) return '';
       
-      // Handle array rich text (Prismic format)
-      if (Array.isArray(field) && isFilled.richText(field)) {
+      // Handle Prismic rich text field
+      if (isFilled.richText(field)) {
+        return asText(field);
+      }
+      
+      // Handle array format (fallback)
+      if (Array.isArray(field)) {
         return field.map((block: any) => block?.text || '').join(' ');
       }
       

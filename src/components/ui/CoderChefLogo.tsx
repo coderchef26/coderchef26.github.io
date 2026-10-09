@@ -27,12 +27,7 @@ export default function CoderChefLogo({
     visible: {
       opacity: 1,
       pathLength: 1,
-      fill: color,
-      transition: {
-        duration: 2,
-        ease: "easeInOut",
-        fill: { delay: 1.5, duration: 0.5 }
-      }
+      fill: color
     }
   };
 
@@ -43,12 +38,7 @@ export default function CoderChefLogo({
     },
     visible: {
       pathLength: 1,
-      opacity: 1,
-      transition: {
-        duration: 1.5,
-        delay: 0.5,
-        ease: "easeInOut"
-      }
+      opacity: 1
     }
   };
 
@@ -101,20 +91,22 @@ export default function CoderChefLogo({
           fontWeight="400"
           letterSpacing="8px"
           variants={animated ? logoVariants : undefined}
+          transition={{ duration: 2, ease: [0.25, 0.46, 0.45, 0.94], fill: { delay: 1.5, duration: 0.5 } }}
           filter={glowEffect ? "url(#glow)" : undefined}
         >
           CODERCHEF
         </motion.text>
 
-        {/* Stark Industries style horizontal line */}
+        {/* Horizontal accent line */}
         <motion.line
           x1="80"
           y1="80"
-          x2="320"
+          x2="390"
           y2="80"
           stroke={color}
           strokeWidth="2"
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
           filter={glowEffect ? "url(#glow)" : undefined}
         />
 
@@ -131,6 +123,7 @@ export default function CoderChefLogo({
           fontWeight="400"
           letterSpacing="12px"
           variants={animated ? logoVariants : undefined}
+          transition={{ duration: 2, ease: [0.25, 0.46, 0.45, 0.94], fill: { delay: 1.5, duration: 0.5 } }}
           filter={glowEffect ? "url(#glow)" : undefined}
         >
           26
@@ -143,6 +136,7 @@ export default function CoderChefLogo({
           r="2"
           fill={color}
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
           filter={glowEffect ? "url(#glow)" : undefined}
         />
         
@@ -152,6 +146,7 @@ export default function CoderChefLogo({
           r="2"
           fill={color}
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
           filter={glowEffect ? "url(#glow)" : undefined}
         />
 
@@ -190,7 +185,7 @@ export default function CoderChefLogo({
               duration: 2,
               repeat: Infinity,
               delay: 2.5,
-              ease: "easeInOut"
+              ease: [0.25, 0.46, 0.45, 0.94]
             }}
             filter={glowEffect ? "url(#glow)" : undefined}
           />
@@ -202,24 +197,28 @@ export default function CoderChefLogo({
           fill={color} 
           opacity="0.7"
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         />
         <motion.circle 
           cx="365" cy="25" r="1" 
           fill={color} 
           opacity="0.7"
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         />
         <motion.circle 
           cx="365" cy="135" r="1" 
           fill={color} 
           opacity="0.7"
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         />
         <motion.circle 
           cx="35" cy="135" r="1" 
           fill={color} 
           opacity="0.7"
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         />
 
         {/* Side status indicators */}
@@ -230,6 +229,7 @@ export default function CoderChefLogo({
           strokeWidth="0.5" 
           opacity="0.5"
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         />
         <motion.rect 
           x="367" y="78" width="8" height="4" 
@@ -238,6 +238,7 @@ export default function CoderChefLogo({
           strokeWidth="0.5" 
           opacity="0.5"
           variants={animated ? lineVariants : undefined}
+          transition={{ duration: 1.5, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         />
 
       </motion.svg>

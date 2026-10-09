@@ -16,7 +16,7 @@ export function createMockSlice(sliceType: string, customData: any = {}) {
         primary: {
           title: 'ALSHAFARAZ GAZI',
           subtitle: 'FULL-STACK DEVELOPER & SYSTEM ARCHITECT',
-          description: [{ type: 'paragraph', text: 'Arc Reactor Technology Integration Specialist', spans: [] }],
+          description: [{ type: 'paragraph', text: 'Systems Integration Specialist', spans: [] }],
           cta_text: 'ACCESS PROJECTS',
           cta_link: { url: '#projects' },
           ...customData.primary
@@ -50,8 +50,8 @@ export function createMockSlice(sliceType: string, customData: any = {}) {
         },
         items: [
           {
-            project_name: 'Arc Reactor Portfolio',
-            project_description: 'Tony Stark inspired portfolio with advanced holographic effects',
+            project_name: 'Command Center Portfolio',
+            project_description: 'Sci-fi command-center portfolio with advanced holographic effects',
             project_link: { url: '#' },
             tech_stack: ['Next.js', 'Framer Motion', 'TypeScript']
           },
@@ -114,8 +114,8 @@ export function createMockSlice(sliceType: string, customData: any = {}) {
             description: 'Specialized in Software Engineering and AI'
           },
           {
-            institution: 'Stark Industries Training',
-            degree: 'Arc Reactor Technology Certification',
+            institution: 'Sample Training Institute',
+            degree: 'Sample Systems Certification',
             duration: '2023',
             description: 'Advanced systems integration'
           },

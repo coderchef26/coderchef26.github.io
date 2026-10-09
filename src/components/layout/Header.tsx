@@ -48,7 +48,7 @@ export const Header: React.FC = () => {
 					}}
 					transition={{ duration: 2, repeat: Infinity }}
 				>
-					STARK.OS
+					CODERCHEF.OS
 				</motion.div>
 				<motion.button
 					onClick={handleDrawerToggle}

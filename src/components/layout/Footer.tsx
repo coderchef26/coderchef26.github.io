@@ -118,7 +118,7 @@ export const Footer: React.FC = () => {
               <span className="jarvis-text">Powered by</span>
               <div className="flex items-center gap-1">
                 <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_10px_rgba(0,212,255,0.5)]" />
-                <span className="text-cyan-400 jarvis-text">Arc Reactor</span>
+                <span className="text-cyan-400 jarvis-text">CoderChef OS</span>
               </div>
             </div>
           </div>
