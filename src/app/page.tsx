@@ -1,40 +1,30 @@
 import { Metadata } from "next";
 import { createClient } from "@/prismicio";
-import { SliceZone } from "@prismicio/react";
-import { components } from "@/slices";
-import ArcReactorClientWrapper from "@/components/navigation/ArcReactorClientWrapper";
-import AtlasPageWrapper from "@/components/atlas/AtlasPageWrapper";
-import AtlasHomepage from "@/components/atlas/AtlasHomepage";
-import HolographicPhoneLayout from "@/components/layout/HolographicPhoneLayout";
-import HolographicHero from "@/components/sections/HolographicHero";
+import { HomeWorkspace } from "@/components/workspaces/HomeWorkspace";
 
-export default async function Home() {
-	const client = createClient();
-
-	const homepage = await client.getSingle("home");
-
-	// Tony Stark Phone UI with Prismic data integration
-	return <SliceZone slices={homepage.data.slices} components={components} />;
+/** Identity (name / role) now comes from the content provider's profile. */
+export default function Home() {
+	return <HomeWorkspace />;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
 	const client = createClient();
-
-	const homepage = await client.getSingle("home");
+	const homepage = await client.getSingle("home").catch(() => null);
 
 	return {
-		title: homepage.data.meta_title || "Alshafaraz Gazi - Full-Stack Developer",
+		title:
+			homepage?.data.meta_title || "Alshafaraz Gazi - Full-Stack Developer",
 		description:
-			homepage.data.meta_description ||
-			"Full-Stack Developer & Creative Problem Solver",
+			homepage?.data.meta_description ||
+			"A command-center portfolio: projects, experience, skills and an AI assistant on one glass surface.",
 		openGraph: {
 			title:
-				homepage.data.meta_title || "Alshafaraz Gazi - Full-Stack Developer",
+				homepage?.data.meta_title || "Alshafaraz Gazi - Full-Stack Developer",
 			description:
-				homepage.data.meta_description ||
-				"Full-Stack Developer & Creative Problem Solver",
-			url: "https://gazi786.github.io",
-			images: homepage.data.meta_image?.url
+				homepage?.data.meta_description ||
+				"A command-center portfolio on one glass surface.",
+			url: "https://coderchef26.github.io",
+			images: homepage?.data.meta_image?.url
 				? [homepage.data.meta_image.url]
 				: [],
 		},

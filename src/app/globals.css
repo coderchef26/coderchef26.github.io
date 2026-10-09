@@ -1,8 +1,8 @@
 @import "tailwindcss";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
-@import "./stark-ui.css";
-@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap");
+@import "../styles/tokens.css";
+@import "../styles/hud.css"; /* HUD kit (Phase 2) */
+@import "../styles/reactor.css"; /* Arc reactor (Phase 4) */
+@import "./stark-ui.css"; /* legacy — pruned as slices migrate to the HUD kit */
 
 :root {
 	--background: #0a0a0f;
@@ -57,11 +57,9 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 }
 
-* {
-	box-sizing: border-box;
-	padding: 0;
-	margin: 0;
-}
+/* NOTE: the old unlayered `* { padding:0; margin:0 }` reset was removed —
+   it sat outside @layer and overrode all layered component padding.
+   Tailwind preflight owns the reset now. */
 
 a {
 	color: inherit;
@@ -79,37 +77,20 @@ a {
 		line-height: 1.2;
 	}
 
+	/* Fluid headings — tokens.css scale, no breakpoint jumps (plan §2) */
 	h1 {
-		font-size: 2.25rem;
+		font-size: var(--text-2xl);
 		font-weight: 700;
 	}
 
-	@media (min-width: 768px) {
-		h1 {
-			font-size: 3.75rem;
-		}
-	}
-
 	h2 {
-		font-size: 1.875rem;
+		font-size: var(--text-xl);
 		font-weight: 600;
 	}
 
-	@media (min-width: 768px) {
-		h2 {
-			font-size: 2.25rem;
-		}
-	}
-
 	h3 {
-		font-size: 1.5rem;
+		font-size: var(--text-lg);
 		font-weight: 500;
-	}
-
-	@media (min-width: 768px) {
-		h3 {
-			font-size: 1.875rem;
-		}
 	}
 }
 
@@ -229,7 +210,7 @@ a {
 		animation: blob 7s infinite;
 	}
 
-	/* Tony Stark UI Effects */
+	/* Command-center UI effects */
 	@keyframes hologram-flicker {
 		0%,
 		100% {
@@ -470,5 +451,287 @@ a {
 @media (prefers-color-scheme: dark) {
 	html {
 		color-scheme: dark;
+	}
+}
+
+/* ============================================================
+   CoderChef OS Shell — plan §3.1 (one device, every size)
+   ============================================================ */
+@layer components {
+	.os-shell {
+		display: grid;
+		grid-template-rows: var(--statusbar-h) minmax(0, 1fr) var(--dock-h);
+		height: 100dvh;
+		width: 100%;
+		position: relative;
+		isolation: isolate;
+		background: var(--color-bg);
+		color: var(--color-text);
+		padding-left: env(safe-area-inset-left);
+		padding-right: env(safe-area-inset-right);
+	}
+
+	/* ---- Workspace surface: the only scrolling region ---- */
+	.os-surface {
+		position: relative;
+		z-index: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overflow-x: hidden;
+		overscroll-behavior: contain;
+		container-type: inline-size;
+		container-name: surface;
+		padding: var(--space-4) var(--space-4) var(--space-6);
+	}
+
+	/* ---- Status bar ---- */
+	.os-statusbar {
+		position: relative;
+		z-index: 2;
+		padding-top: env(safe-area-inset-top);
+		border-bottom: 1px solid var(--color-stroke);
+		background: linear-gradient(
+			to bottom,
+			hsl(206 50% 8% / 0.85),
+			hsl(206 50% 8% / 0.4)
+		);
+		backdrop-filter: blur(8px);
+	}
+
+	.os-statusbar-inner {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: var(--space-3);
+		height: 100%;
+		max-width: 1680px;
+		margin-inline: auto;
+		padding-inline: var(--space-4);
+	}
+
+	.os-eyebrow {
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-eyebrow);
+		text-transform: uppercase;
+	}
+
+	.os-meter {
+		display: inline-block;
+		width: clamp(28px, 4vw, 44px);
+		height: 10px;
+		border: 1px solid var(--color-stroke-bright);
+		border-radius: 3px;
+		padding: 1.5px;
+	}
+
+	.os-meter-fill {
+		display: block;
+		height: 100%;
+		width: 82%;
+		border-radius: 1.5px;
+		background: var(--color-ok);
+		box-shadow: 0 0 6px hsl(152 70% 55% / 0.5);
+	}
+
+	/* ---- Dock ---- */
+	.os-dock {
+		position: relative;
+		z-index: 2;
+		padding-bottom: env(safe-area-inset-bottom);
+		border-top: 1px solid var(--color-stroke);
+		background: linear-gradient(
+			to top,
+			hsl(206 50% 8% / 0.9),
+			hsl(206 50% 8% / 0.45)
+		);
+		backdrop-filter: blur(8px);
+	}
+
+	.os-dock-inner {
+		display: flex;
+		align-items: stretch;
+		justify-content: center;
+		gap: clamp(0.125rem, 1.2vw, 1.25rem);
+		height: 100%;
+		max-width: 1680px;
+		margin-inline: auto;
+		padding-inline: var(--space-2);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.os-dock-inner::-webkit-scrollbar {
+		display: none;
+	}
+
+	.os-dock-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		min-width: 44px;
+		height: 100%;
+		padding-inline: clamp(0.5rem, 1.6vw, 1.1rem);
+		color: var(--color-text-dim);
+		border-radius: var(--radius-tile);
+		transition:
+			color var(--dur-tap) var(--ease-hud),
+			filter var(--dur-tap) var(--ease-hud),
+			transform var(--dur-tap) var(--ease-hud);
+	}
+
+	.os-dock-item:hover {
+		color: var(--color-accent);
+	}
+
+	.os-dock-item:active {
+		transform: scale(0.97);
+	}
+
+	.os-dock-item[data-active] {
+		color: var(--color-accent-hot);
+		filter: drop-shadow(0 0 8px hsl(193 90% 65% / 0.55));
+	}
+
+	.os-dock-item:focus-visible {
+		outline: 2px solid var(--color-accent-hot);
+		outline-offset: -2px;
+	}
+
+	.os-dock-icon {
+		width: clamp(20px, 2.6vw, 26px);
+		height: clamp(20px, 2.6vw, 26px);
+		stroke-width: 1.5;
+	}
+
+	.os-dock-label {
+		font-family: var(--font-ui);
+		font-size: var(--text-xs);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	/* Phones: icons only, labels for screen readers */
+	@media (max-width: 480px) {
+		.os-dock-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+
+	/* ---- Ambient background (zero JS, plan §5) ---- */
+	.os-ambient {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.os-ambient-glow {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			ellipse 80% 60% at 50% 42%,
+			var(--color-bg-glow) 0%,
+			var(--color-bg) 78%
+		);
+	}
+
+	.os-ambient-grid {
+		position: absolute;
+		inset: 0;
+		opacity: 0.4;
+		background-image:
+			linear-gradient(hsl(210 8% 70% / 0.035) 1px, transparent 1px),
+			linear-gradient(90deg, hsl(210 8% 70% / 0.035) 1px, transparent 1px);
+		background-size: clamp(28px, 4vw, 48px) clamp(28px, 4vw, 48px);
+		mask-image: radial-gradient(
+			ellipse 90% 75% at 50% 45%,
+			black 30%,
+			transparent 95%
+		);
+	}
+
+	.os-ambient-scanline {
+		position: absolute;
+		inset-inline: 0;
+		top: -2px;
+		height: 2px;
+		opacity: 0.06;
+		background: linear-gradient(
+			to right,
+			transparent,
+			var(--color-accent),
+			transparent
+		);
+		filter: blur(0.5px);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.os-ambient-scanline {
+			animation: os-scan var(--dur-ambient) linear infinite;
+		}
+	}
+
+	@keyframes os-scan {
+		from {
+			transform: translateY(0);
+		}
+		to {
+			transform: translateY(100dvh);
+		}
+	}
+}
+
+/* ============================================================
+   View Transitions API — workspace-swap animation (plan §5 1a)
+   Old panels exit left, new panels enter right, ≤ 700ms total.
+   Framer Motion Rise/Workspace entrance acts as the natural
+   fallback for browsers without VT support.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-old(root) {
+		animation: vt-panels-out 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	::view-transition-new(root) {
+		animation: vt-panels-in 320ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+}
+
+/* Reduced-motion: instant swap, no animation */
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+}
+
+@keyframes vt-panels-out {
+	from {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateX(-18px);
+	}
+}
+
+@keyframes vt-panels-in {
+	from {
+		opacity: 0;
+		transform: translateX(18px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
 	}
 }

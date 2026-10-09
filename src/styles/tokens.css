@@ -1,0 +1,94 @@
+/* ============================================================
+   CoderChef OS — Design Tokens (single source of truth)
+   Plan ref: docs/CODERCHEF_OS_DESIGN_PLAN.md §2
+   Tailwind v4 @theme: known namespaces (--color-*, --font-*,
+   --text-*, --shadow-*) also generate utilities.
+   ============================================================ */
+
+@theme {
+	/* ---- Surfaces (gunmetal black, never pure #000 page-wide) ---- */
+	--color-bg: #07090d;
+	--color-bg-glow: #0d1722;
+	--color-panel: hsl(204 45% 12% / 0.55);
+	--color-panel-well: hsl(206 50% 8% / 0.65);
+	--color-stroke: hsl(195 60% 70% / 0.28);
+	--color-stroke-bright: hsl(193 80% 75% / 0.55);
+
+	/* ---- Ink (AA contrast: near-white body, cyan = accent only) ---- */
+	--color-text: #e6f6fc;
+	--color-text-dim: #9cc3d5;
+	--color-accent: #6fd6f7;
+	--color-accent-hot: #ffffff;
+	--color-ok: #36e08e;
+	--color-warn: #ffb02e;
+
+	/* ---- Glow recipe (one recipe, three sizes) ---- */
+	--shadow-glow-sm: 0 0 6px hsl(193 90% 65% / 0.35);
+	--shadow-glow-md:
+		0 0 14px hsl(193 90% 65% / 0.3), 0 0 2px hsl(193 90% 80% / 0.6);
+	--shadow-glow-lg:
+		0 0 32px hsl(193 90% 60% / 0.25), 0 0 6px hsl(193 90% 80% / 0.5);
+
+	/* ---- Type families (wired to next/font variables) ---- */
+	--font-display: var(--font-michroma), var(--font-orbitron), sans-serif;
+	--font-ui: var(--font-rajdhani), "Inter", sans-serif;
+	--font-mono: var(--font-jetbrains), ui-monospace, "Courier New", monospace;
+
+	/* ---- Fluid type scale ---- */
+	--text-xs: clamp(0.72rem, 0.65rem + 0.3vw, 0.84rem);
+	--text-sm: clamp(0.85rem, 0.78rem + 0.35vw, 1rem);
+	--text-base: clamp(1rem, 0.92rem + 0.4vw, 1.13rem);
+	--text-lg: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
+	--text-xl: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+	--text-2xl: clamp(1.8rem, 1.3rem + 2.2vw, 3rem);
+	--text-display: clamp(2.2rem, 1.4rem + 4vw, 4.75rem);
+}
+
+/* Non-namespaced tokens (plain custom properties) */
+:root {
+	/* ---- Shape family ---- */
+	--radius-tile: clamp(14px, 2.2vw, 22px);
+	--radius-panel: clamp(18px, 2.6vw, 30px);
+	--radius-pill: 999px;
+
+	/* ---- Fluid space scale ---- */
+	--space-1: clamp(0.25rem, 0.22rem + 0.15vw, 0.38rem);
+	--space-2: clamp(0.5rem, 0.42rem + 0.35vw, 0.75rem);
+	--space-3: clamp(0.75rem, 0.6rem + 0.7vw, 1.25rem);
+	--space-4: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+	--space-6: clamp(1.5rem, 1.1rem + 1.9vw, 3rem);
+	--space-8: clamp(2rem, 1.4rem + 2.8vw, 4.25rem);
+
+	/* ---- Chrome zones ---- */
+	--statusbar-h: clamp(44px, 6dvh, 60px);
+	--dock-h: clamp(60px, 9dvh, 84px);
+
+	/* ---- Motion ---- */
+	--ease-hud: cubic-bezier(0.22, 1, 0.36, 1);
+	--dur-tap: 180ms;
+	--dur-panel: 320ms;
+	--dur-workspace: 480ms;
+	--dur-ambient: 8s;
+
+	/* ---- Gunmetal "engraved" family (home app grid, plan visual v2) ---- */
+	--color-metal-stroke: hsl(215 5% 26%);
+	--color-metal-stroke-hot: hsl(210 8% 52%);
+	--color-metal-top: hsl(300 4% 13%);
+	--color-metal-bottom: hsl(300 4% 6%);
+	--color-metal-strip-top: hsl(300 3% 18%);
+	--color-metal-strip-bottom: hsl(300 3% 13%);
+	--color-metal-ink: hsl(215 6% 78%);
+	--color-metal-ink-dim: hsl(215 5% 52%);
+	--glow-blue: 0 0 26px hsl(205 90% 60% / 0.38);
+
+	/* ---- Letter spacing for eyebrow/small-caps labels ---- */
+	--tracking-eyebrow: 0.18em;
+}
+
+/* Landscape phones: tighter chrome (plan §3.2) */
+@media (max-height: 480px) and (orientation: landscape) {
+	:root {
+		--statusbar-h: 36px;
+		--dock-h: 52px;
+	}
+}

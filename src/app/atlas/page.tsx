@@ -1,46 +1,48 @@
-"use client";
+import type { Metadata } from "next";
+import { AtlasConsole } from "@/components/workspaces/AtlasConsole";
+import {
+	getEducation,
+	getExperience,
+	getProfile,
+	getProjects,
+	getSkillDomains,
+	getSkills,
+} from "@/lib/content/provider";
+import type { ConsoleKnowledge } from "@/lib/console/engine";
+import { NAV_ITEMS } from "@/lib/nav";
 
-import React from 'react';
-import AtlasProvider from '@/components/atlas/AtlasProvider';
-import AtlasHero from '@/components/atlas/AtlasHero';
-import AtlasAssistant from '@/components/assistant/AtlasAssistant';
-import AzmaraEffects from '@/components/effects/AzmaraEffects';
+export const metadata: Metadata = {
+	title: "Atlas — Command Console | Alshafaraz Gazi",
+	description:
+		"Query Alshafaraz Gazi's projects, career log and capability matrix from a command-line console, or ask in plain English.",
+};
 
-export default function AtlasPortfolio() {
-  const handleNavigation = (section: string) => {
-    // Handle navigation to different sections
-    
-    // You can implement routing logic here
-    // For now, we'll use the existing routing structure
-    if (section && section !== 'hero') {
-      window.location.href = `/${section}`;
-    }
-  };
+/**
+ * /atlas — server shell for the Atlas command console (Phase 8).
+ * Builds one serializable knowledge snapshot from the content provider
+ * and hands it to the client island; the island never imports data.
+ */
+export default async function AtlasPage() {
+	const [profile, projects, experience, domains, skills, education] =
+		await Promise.all([
+			getProfile(),
+			getProjects(),
+			getExperience(),
+			getSkillDomains(),
+			getSkills(),
+			getEducation(),
+		]);
 
-  return (
-    <AtlasProvider onNavigate={handleNavigation}>
-      <div className="relative min-h-screen overflow-hidden">
-        {/* Background Effects */}
-        <AzmaraEffects />
-        
-        {/* Main Hero Interface */}
-        <AtlasHero />
-        
-        {/* AI Assistant */}
-        <AtlasAssistant onNavigate={handleNavigation} />
-        
-        {/* Hidden heading for SEO and accessibility */}
-        <h1 className="atlas-sr-only">
-          Alshafaraz Gazi - Full-Stack Developer Portfolio powered by ATLAS AI Assistant
-        </h1>
-        
-        {/* Meta description for SEO */}
-        <div className="atlas-sr-only">
-          Explore Alshafaraz Gazi&apos;s portfolio featuring modern web development projects, 
-          AI-powered accessibility, and interactive JARVIS-style interface. 
-          Specializing in React, Node.js, TypeScript, and full-stack development.
-        </div>
-      </div>
-    </AtlasProvider>
-  );
+	const kb: ConsoleKnowledge = {
+		profile,
+		projects,
+		experience,
+		domains,
+		skills,
+		educationCount: education.length,
+		// Icons are components — strip them so the snapshot stays serializable.
+		routes: NAV_ITEMS.map(({ href, label }) => ({ href, label })),
+	};
+
+	return <AtlasConsole kb={kb} />;
 }

@@ -1,23 +1,26 @@
-"use client";
+import type { Metadata } from "next";
+import { DisplayTitle } from "@/components/hud";
+import { Rise, Workspace } from "@/components/motion/Workspace";
+import { ProjectQueue } from "@/components/workspaces/ProjectQueue";
+import { getProjects } from "@/lib/content/provider";
 
-import Projects from '@/slices/Projects'
-import { createMockSlice } from '@/lib/mockData'
-import AtlasProvider from '@/components/atlas/AtlasProvider'
+export const metadata: Metadata = {
+	title: "Projects — Mission Archive | Alshafaraz Gazi",
+	description:
+		"Selected projects: web platforms, AI assistants and engineering systems.",
+};
 
-export default function ProjectsPage() {
-  const mockSliceData = createMockSlice('projects', {});
+export default async function ProjectsPage() {
+	const projects = await getProjects();
 
-  const handleNavigation = (section: string) => {
-    if (section && section !== 'projects') {
-      window.location.href = `/${section}`;
-    }
-  };
-
-  return (
-    <AtlasProvider onNavigate={handleNavigation}>
-      <div className="min-h-screen p-8">
-        <Projects slice={mockSliceData} index={0} slices={[mockSliceData]} context={{}} />
-      </div>
-    </AtlasProvider>
-  );
+	return (
+		<Workspace>
+			<Rise>
+				<DisplayTitle eyebrow="Mission Archive">Projects</DisplayTitle>
+			</Rise>
+			<Rise>
+				<ProjectQueue projects={projects} />
+			</Rise>
+		</Workspace>
+	);
 }
