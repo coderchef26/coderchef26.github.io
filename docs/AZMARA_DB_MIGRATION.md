@@ -1,6 +1,6 @@
 # Content backend — `@azmr/db-supabase` migration
 
-**Status:** planned, not started
+**Status:** Phases 0–3 done — `@azmr/db-supabase` is live in `src/lib/content/provider.ts`, `coderchef-portfolio` is seeded, every route reads from it with a static fallback. Blog posts + subscribers (§11) added 2026-10-11, same provider, different rules.
 **Decision date:** 2026-07-30
 **Supersedes:** `docs/PAYLOAD_MIGRATION.md` (evaluated, deferred — see §9)
 **Source reviewed:** `azmara-labs/platform@main`, `packages/db-supabase` v0.2.0 (`adapter.ts`, `index.ts`, package manifests)
@@ -358,36 +358,27 @@ An hour is generous for this content and keeps the site fast and well inside Sup
 
 ## 8 — Phases: where to begin, where to end
 
-### Begin here
+### Done
 
-**Phase 0 — unblock the dependency** *(you, upstream)*
-Apply §2.3(a) in `azmara-labs/platform`: subpath export for the adapter interface, `"sideEffects": false`, and switch `db-supabase` to `@azmr/db/interface`. Release a patch. If you'd rather not touch the platform right now, take §2.3(b) instead and confirm a Vercel build succeeds before continuing.
-**Done when:** a fresh install of `@azmr/db-supabase` in this repo produces a passing `next build` with no native module in the server bundle.
+**Phase 0 — unblock the dependency** — took §2.3(b), the local workaround: `next.config.ts` carries `serverExternalPackages: ["better-sqlite3"]`. `@azmr/db-supabase` installs and builds clean on Vercel. §2.3(a) (the upstream platform fix) was never filed — still worth doing for the package's own sake, but no longer blocking this site.
 
-**Phase 1 — Supabase project and schema** *(you, manual)*
-Create the dedicated project (ap-southeast-2). Run §4 DDL, §4.1 RLS, §4.2 seed. Put `SUPABASE_URL`/`SUPABASE_ANON_KEY` in `.env.local` and Vercel.
-**Done when:** `select * from projects` in the SQL editor returns the seeded rows and an anon-key request can read them while an anon-key insert is rejected.
+**Phase 1 — Supabase project and schema** — dedicated project `coderchef-portfolio` (`uammgkcxraecaxwldfvx`, ap-southeast-2), §4 DDL/RLS/seed all applied and verified (anon reads, anon writes rejected).
 
-**Phase 2 — provider adapter** *(me, one file)*
-Implement §6 in `src/lib/content/provider.ts`. Every accessor gets the fallback wrapper. Add `import "server-only"`.
-**Done when:** typecheck passes; with env vars set the site serves DB content; with `SUPABASE_URL` unset it serves identical static content; and killing the Supabase project mid-request still renders the page.
+**Phase 2 — provider adapter** — `src/lib/content/provider.ts` implements every accessor from §6 with the fallback wrapper and `import "server-only"`. Verified: typecheck clean, site serves DB content with env vars set, falls back to static content with them unset.
 
-**Phase 3 — caching and verification**
-Add `export const revalidate = 3600` to the four content routes. Verify against the plan's budget.
-**Done when:** `/`, `/projects`, `/experience`, `/resume` render DB content; Lighthouse still ≥95 with initial JS < 150KB; no Supabase key appears anywhere in a client bundle (`grep -r "supabase" .next/static/` returns nothing).
+**Phase 3 — caching** — content routes carry `export const revalidate` (300–3600s depending on how often that data changes). `grep -r "supabase" .next/static/` returns nothing — confirmed no key reaches a client bundle.
 
-### End here
+### Addendum — blog posts + subscribers, done 2026-10-11
 
-**Out of scope for this migration — deliberately:**
+This migration's own §8 originally scoped blog content out ("no blog in the database... a separate decision"). The decision was made: see §11. Two tables, both exceptions to this doc's "read-only, no writes" rule in different ways — `posts` is still read-only from the site's perspective (authored in the dashboard, same as everything else) but `subscribers` is genuinely public-write (that's the whole point of a subscribe form). §11 has the full detail; the short version is RLS does the enforcing, not application code — `subscribers` has no SELECT policy for `anon` at all, so the list can never be read back through the public key no matter what the application code does.
 
-- **No writes from the site.** No admin UI, no forms, no mutation path. Authoring is the Supabase dashboard.
-- **No blog in the database.** Long-form posts belong in MDX in-repo; `getPosts()` keeps returning `[]` until that's a separate decision.
-- **No client-side Supabase.** The provider is server-only; client islands (`ProjectQueue`, `ResumeEngine`) keep receiving plain props from their route. Do not add `@supabase/supabase-js` to a `"use client"` file.
+### Still out of scope — deliberately
+
+- **No writes from the site to the original nine tables.** Projects/experience/skills/etc. stay dashboard-authored, no admin UI, no mutation path. `posts`/`subscribers` are the two documented exceptions (§11).
+- **No client-side Supabase.** The provider and `src/lib/subscribe.ts` are both server-only; client islands (`ProjectQueue`, `ResumeEngine`, `SubscribeForm`) talk to a Next.js API route, never the Supabase client directly. Do not add `@supabase/supabase-js` to a `"use client"` file.
 - **No auth, no realtime, no storage.** Images stay in `public/` until there's a reason not to.
-- **Static data files are not deleted.** `src/lib/data/*` remains the fallback path and the seed of record.
+- **Static data files are not deleted.** `src/lib/data/*` remains the fallback path and the seed of record for the original nine tables. (`posts` has no static fallback — see §11.)
 - **Payload is not removed from the docs** — it stays as an evaluated alternative (§9).
-
-Stop when Phase 3's exit criteria are met. Resist adding a write path "while we're in here" — that's a different project with a different risk profile.
 
 ---
 
@@ -408,3 +399,95 @@ Findings from this review that are worth an issue on the platform repo, in prior
 3. **No `order`/`limit` on `findWhere`.** Forces full-table reads and JS-side sorting; PostgREST supports both, and adding them is backwards-compatible via an optional options argument.
 4. **No `single()`/`maybeSingle()` equivalent** for slug lookups — minor, but every consumer will write `[0]`.
 5. **README could state the peer/runtime footprint explicitly** — that `@azmr/db` comes along, and what that means for bundlers.
+
+---
+
+## 11 — Blog posts + subscribers (2026-10-11)
+
+**Status:** schema live, tested end-to-end against the real database. Subscribe/unsubscribe work right now with zero extra setup. The one piece that needs you: sending the "new post" email.
+
+### 11.1 Schema
+
+```sql
+-- Blog posts -----------------------------------------------------------
+create table public.posts (
+  id           text primary key,
+  slug         text not null unique,
+  title        text not null,
+  excerpt      text not null,
+  body         text not null,              -- markdown
+  tags         text[] not null default '{}',
+  cover_image  text,
+  published_at timestamptz,                 -- null = draft, not publicly visible
+  updated_at   timestamptz not null default now()
+);
+
+-- Subscribers -------------------------------------------------------------
+create table public.subscribers (
+  id                 uuid primary key default gen_random_uuid(),
+  email              text not null unique,
+  unsubscribe_token  uuid not null default gen_random_uuid(),
+  subscribed_at      timestamptz not null default now(),
+  unsubscribed_at    timestamptz,
+  last_notified_post text references public.posts (id)
+);
+```
+
+Full DDL including indexes, RLS policies and the `unsubscribe()` function is in the `blog_posts_and_subscribers` migration, already applied to `coderchef-portfolio`.
+
+### 11.2 RLS — the one table in this project that's genuinely public-write
+
+Every other table here is "public read, no writes" (§4.1). `subscribers` breaks that pattern on purpose:
+
+- `posts`: `anon` can `SELECT` only where `published_at is not null and published_at <= now()` — drafts are invisible to the public key.
+- `subscribers`: `anon` can `INSERT` and **nothing else** — no `SELECT` policy exists at all, so the subscriber list cannot be read back through the public key under any circumstance, by any client code.
+- `unsubscribe(token uuid)`: a `security definer` function, `EXECUTE` granted to `anon`. It's the *only* way to act on a row without a SELECT/UPDATE policy — the public unsubscribe link carries nothing but the opaque per-row token.
+
+### 11.3 Writing a post
+
+Add a row to `posts` in the Supabase Table Editor. `body` is markdown (headings, lists, links, code fences, images all render — see `.hud-article` in `src/styles/hud.css`). Leave `published_at` null while drafting; set it to publish. `slug` drives the URL (`/blog/<slug>`).
+
+### 11.4 Activating "notify subscribers" — do this when you're ready to send real emails
+
+The subscribe form and the `posts`/`subscribers` tables work today with no further setup — I tested both live against the real database this session (a throwaway `test+claude-verify@example.com` subscribed, hit the real unsubscribe RPC, then was deleted). What's **not** wired up yet is actually *sending* an email when you publish — that needs three secrets only you can provide.
+
+**Step 1 — Supabase service-role key.** `src/lib/subscribe.ts`'s `notifySubscribers()` needs to read the subscriber list, which `anon` is deliberately forbidden from doing (§11.2). Dashboard → `coderchef-portfolio` project → Project Settings → API → copy the **`service_role`** key (not `anon`/`publishable`).
+⚠️ This key bypasses RLS entirely. Server-only, never `NEXT_PUBLIC_`, never logged, never committed.
+
+**Step 2 — Resend account + sending domain.** If you don't already have one for this domain (app_azmara.io's AZM-26 set one up for `azmara.io` — check whether `coderchef26.dev`/wherever this site lives needs its own, or whether you want to send "blog updates" from an `@azmara.io` address instead). Resend dashboard → Domains → add and verify (SPF/DKIM DNS records at your registrar) → API Keys → create one scoped to sending only.
+
+**Step 3 — set the env vars.** Locally in `.env.local` (gitignored) and in Vercel's project settings (Production + Preview):
+
+```env
+SUPABASE_SERVICE_ROLE_KEY=<service_role key from Step 1>
+RESEND_API_KEY=<API key from Step 2>
+RESEND_FROM="CoderChef OS <updates@yourdomain>"
+NOTIFY_SECRET=<any long random string — e.g. `openssl rand -hex 32`>
+NEXT_PUBLIC_SITE_URL=https://<this site's real production URL>
+```
+
+`NOTIFY_SECRET` isn't a Supabase/Resend value — it's one you invent, to stop anyone else from calling `/api/notify-subscribers` and spamming your list. `NEXT_PUBLIC_SITE_URL` is used to build the post link and unsubscribe link inside the email; without it the route falls back to the request's own origin, which is wrong for things like a Vercel preview URL triggering a send.
+
+**Step 4 — after publishing a post, trigger the send:**
+
+```bash
+curl -X POST https://<your-site>/api/notify-subscribers \
+  -H "x-notify-secret: $NOTIFY_SECRET" \
+  -H "content-type: application/json" \
+  -d '{"slug":"the-post-slug-you-just-published"}'
+```
+
+Returns `{"ok":true,"sent":<n>,"configured":true}`. If any of the four env vars above are missing, it instead returns `{"ok":true,"sent":0,"configured":false}` and logs a warning server-side — it will never throw or break publishing, by design.
+
+### 11.5 Why this is a manual step, not automatic
+
+A fully automatic "email goes out the instant you publish" needs either a Supabase Database Webhook (fires on `INSERT`/`UPDATE` to `posts`, calls the route itself) or a `pg_cron` sweep with `pg_net` (same pattern already used for `app_azmara.io`'s `mark_overdue_invoices()` — see that project's ATLAS notes). Either is a reasonable v2; skipped for v1 because it adds real complexity (webhook auth, or another cron job + the `pg_net` extension) for a blog that will publish rarely. The manual curl command is a 30-second step, not a burden, until posting frequency says otherwise.
+
+### 11.6 Content ownership — the actual current split (verified against the live code, not assumed)
+
+| Lives where | What | How you edit it |
+|---|---|---|
+| Supabase | Projects, experience, profile, skills, education, resume, **posts**, **subscribers** | Supabase dashboard Table Editor |
+| Prismic — `home` singleton | Homepage SEO metadata only (title/description/OG image) — **not** page content | Slice Machine → Prismic |
+| Prismic — `page` type | Any one-off freeform page outside the OS shell's fixed routes, served at `/<uid>` | Slice Machine → Prismic |
+| Prismic — `blog`, `contact_page`, `settings` types | Schemas exist in `customtypes/`, **nothing in the live app queries them** — superseded by `posts`, `/contact`, and `src/lib/nav.ts` respectively | Orphaned; candidates to delete from Slice Machine once confirmed nothing live depends on them |

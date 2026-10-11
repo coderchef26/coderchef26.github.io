@@ -7,16 +7,21 @@
  * row. This is that block, with a continuous rail down the year gutter
  * so the set still reads as one instrument.
  *
- * Server component — zero client JS. The reveal is a CSS stagger driven
- * by `--rec-i`, transform/opacity only, suppressed under reduced motion
- * (see the `hud-ledger` block in `src/styles/hud.css`).
+ * Server component — zero client JS, except the title becomes a
+ * `ViewTransitionLink` island when a record carries `href`. The reveal is
+ * a CSS stagger driven by `--rec-i`, transform/opacity only, suppressed
+ * under reduced motion (see the `hud-ledger` block in `src/styles/hud.css`).
  */
+
+import { ViewTransitionLink } from "@/components/motion/ViewTransitionLink";
 
 export type LedgerRecord = {
 	id: string;
 	/** Gutter value — a year or year range. Kept short; mono, tabular. */
 	marker: string;
 	title: string;
+	/** When set, the title links here (e.g. a blog post's detail route). */
+	href?: string;
 	subtitle?: string;
 	/** Small right-aligned tag, e.g. the credential kind. */
 	tag?: string;
@@ -48,7 +53,18 @@ export function Ledger({
 					<span className="hud-ledger-marker">{r.marker}</span>
 					<div className="hud-ledger-body">
 						<div className="hud-ledger-head">
-							<h3 className="hud-ledger-title">{r.title}</h3>
+							<h3 className="hud-ledger-title">
+								{r.href ? (
+									<ViewTransitionLink
+										href={r.href}
+										className="hud-ledger-title-link"
+									>
+										{r.title}
+									</ViewTransitionLink>
+								) : (
+									r.title
+								)}
+							</h3>
 							{r.tag ? <span className="hud-ledger-tag">{r.tag}</span> : null}
 						</div>
 						{r.subtitle ? <p className="hud-ledger-sub">{r.subtitle}</p> : null}

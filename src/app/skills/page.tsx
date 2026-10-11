@@ -7,6 +7,9 @@ export const metadata: Metadata = {
 		"Capability radar: frontend, backend, data, cloud, security, AI and architecture proficiency with years in service.",
 };
 
+/** ISR: content comes from Supabase via the provider; refresh every 5 min. */
+export const revalidate = 300;
+
 export default function SkillsPage() {
 	return <SkillsWorkspace />;
 }

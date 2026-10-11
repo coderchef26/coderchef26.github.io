@@ -336,14 +336,55 @@ export async function getSkills(): Promise<Skill[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Blog posts — MDX in-repo later; not database-backed
+// Blog posts — Supabase-only, no static fallback (there is no content to
+// fall back to; this is new, not migrated). Unconfigured or erroring
+// Supabase means an empty list, never a crash.
 // ---------------------------------------------------------------------------
 
+/** ~200 wpm, matching common blog-UI convention. Never stored — always derived. */
+function readingTime(body: string): number {
+	const words = body.trim().split(/\s+/).filter(Boolean).length;
+	return Math.max(1, Math.round(words / 200));
+}
+
+function toPost(r: Row, withBody: boolean): Post {
+	return {
+		id: r.id as string,
+		slug: r.slug as string,
+		title: r.title as string,
+		excerpt: r.excerpt as string,
+		publishedAt: r.published_at as string,
+		readingTimeMin: readingTime(r.body as string),
+		tags: (r.tags as string[]) ?? [],
+		image: str(r.cover_image),
+		content: withBody ? (r.body as string) : undefined,
+	};
+}
+
+/** Published posts, newest first. The anon-key RLS policy already excludes drafts. */
 export async function getPosts(): Promise<Post[]> {
-	return [];
+	return withFallback(
+		"getPosts",
+		async (d) =>
+			(await d.getAll<Row>("posts"))
+				.filter((r) => r.published_at != null)
+				.sort((a, b) =>
+					String(b.published_at).localeCompare(String(a.published_at)),
+				)
+				.map((r) => toPost(r, false)),
+		() => [],
+	);
 }
 
 export async function getPost(slug: string): Promise<Post | null> {
-	const posts = await getPosts();
-	return posts.find((p) => p.slug === slug) ?? null;
+	return withFallback(
+		"getPost",
+		async (d) => {
+			const [r] = await d.findWhere<Row>("posts", [
+				{ column: "slug", operator: "eq", value: slug },
+			]);
+			return r && r.published_at != null ? toPost(r, true) : null;
+		},
+		() => null,
+	);
 }

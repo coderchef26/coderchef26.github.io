@@ -802,6 +802,104 @@
 		border-bottom-color: var(--color-accent);
 	}
 
+	/* ---- Article body (blog post markdown) ---- */
+	.hud-article {
+		font-size: var(--text-sm);
+		line-height: 1.7;
+		color: var(--color-text-dim);
+	}
+
+	.hud-article > * + * {
+		margin-top: var(--space-3);
+	}
+
+	.hud-article h2,
+	.hud-article h3 {
+		font-family: var(--font-display);
+		font-weight: 400;
+		color: var(--color-text);
+		letter-spacing: 0.02em;
+	}
+
+	.hud-article h2 {
+		font-size: var(--text-lg);
+		margin-top: var(--space-6) !important;
+	}
+
+	.hud-article h3 {
+		font-size: var(--text-base);
+		margin-top: var(--space-4) !important;
+	}
+
+	.hud-article ul,
+	.hud-article ol {
+		padding-left: var(--space-4);
+		display: grid;
+		gap: var(--space-1);
+	}
+
+	.hud-article ul {
+		list-style: disc;
+	}
+
+	.hud-article ol {
+		list-style: decimal;
+	}
+
+	.hud-article a {
+		color: var(--color-accent);
+		text-decoration: none;
+		border-bottom: 1px solid
+			color-mix(in srgb, var(--color-accent) 40%, transparent);
+	}
+
+	.hud-article a:hover,
+	.hud-article a:focus-visible {
+		border-bottom-color: var(--color-accent);
+	}
+
+	.hud-article code {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-accent);
+		background: var(--color-panel-well);
+		padding: 0.1em 0.35em;
+		border-radius: 4px;
+	}
+
+	.hud-article pre {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		line-height: 1.6;
+		background: var(--color-panel-well);
+		border: 1px solid var(--color-stroke);
+		border-radius: var(--radius-panel);
+		padding: var(--space-3);
+		overflow-x: auto;
+	}
+
+	.hud-article pre code {
+		background: none;
+		padding: 0;
+	}
+
+	.hud-article blockquote {
+		border-left: 2px solid var(--color-stroke-bright);
+		padding-left: var(--space-3);
+		color: var(--color-text-dim);
+		font-style: italic;
+	}
+
+	.hud-article img {
+		max-width: 100%;
+		border-radius: var(--radius-panel);
+		border: 1px solid var(--color-stroke);
+	}
+
+	.hud-article strong {
+		color: var(--color-text);
+	}
+
 	/* ---- Ledger: year-railed record list (Education / training log) ---- */
 	.hud-ledger {
 		display: grid;
@@ -891,6 +989,18 @@
 		font-weight: 400;
 		color: var(--color-text);
 		letter-spacing: 0.02em;
+	}
+
+	.hud-ledger-title-link {
+		color: inherit;
+		text-decoration: none;
+		border-bottom: 1px solid transparent;
+		transition: border-color 160ms var(--ease-hud);
+	}
+
+	.hud-ledger-title-link:hover,
+	.hud-ledger-title-link:focus-visible {
+		border-bottom-color: var(--color-stroke-bright);
 	}
 
 	.hud-ledger-tag {

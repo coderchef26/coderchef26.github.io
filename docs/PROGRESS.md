@@ -667,3 +667,18 @@ Visual QA of Contact/Home/dock; Supabase Phase 2 adapter (still blocked on local
 - Verified: `tsc -p tsconfig.check.json` clean except the known pre-existing `api/revalidate` TS2554. Dev server (localhost:3005) not reachable → no visual QA.
 - Review: if the Supabase `profile` row's name/role differ from what Prismic showed, the Home strip will change.
 - Next: visual QA of all routes + dock spacing (9 icons); `server-only` guard; ISR `revalidate`; Vercel env vars.
+
+### 2026-10-10 — ISR on content routes
+- Backlog items 1–3 were already shipped; this run took the open ISR item. Added `export const revalidate = 300` to `/`, `/about`, `/skills`, `/education`, `/experience`, `/projects`, `/resume`, `/contact`, `/blog` (content via Supabase provider, static fallback).
+- Verified: `tsc -p tsconfig.check.json` clean (no errors, incl. the old `api/revalidate` one). Dev server (localhost:3005) not reachable → no visual QA; `next build` not run (no registry in sandbox).
+- Review: confirm in a local `npm run build` that these routes show as ISR (●), not dynamic (ƒ). On-demand revalidation for Supabase edits isn't wired (the `/api/revalidate` webhook is Prismic-only, off-limits tonight) — 5-minute staleness is the interim.
+- Next: visual QA of all routes + dock spacing (9 icons); `server-only` guard (package not installed); Vercel env vars (SUPABASE_URL, SUPABASE_ANON_KEY); Supabase-triggered revalidation route.
+
+---
+
+## 2026-10-11 — Check-in (no code changes)
+
+- Audited backlog: signature animations, content provider seam, Resume Engine, Contact, ISR are all already shipped. Payload migration is deferred in favour of Supabase (`docs/AZMARA_DB_MIGRATION.md`), so no Payload scaffolding was added (packages are also not in `node_modules`).
+- Verified: `tsc --noEmit -p tsconfig.check.json` clean. Dev server (localhost:3005) not reachable → no visual QA.
+- Deliberately made no speculative edits: the remaining items need a local environment.
+- Still open for you: visual QA of all routes + dock spacing (9 icons); Vercel env vars (SUPABASE_URL, SUPABASE_ANON_KEY); `next build` check that routes are ISR; `server-only` guard (package not installed); Supabase-triggered revalidation (`app/api` is off-limits to automated runs).

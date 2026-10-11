@@ -10,6 +10,9 @@ export const metadata: Metadata = {
 		"Selected projects: web platforms, AI assistants and engineering systems.",
 };
 
+/** ISR: content comes from Supabase via the provider; refresh every 5 min. */
+export const revalidate = 300;
+
 export default async function ProjectsPage() {
 	const projects = await getProjects();
 

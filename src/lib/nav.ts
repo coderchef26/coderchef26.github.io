@@ -7,6 +7,7 @@ import {
 	Home,
 	type LucideIcon,
 	Mail,
+	Rss,
 	Sparkles,
 	UserRound,
 } from "lucide-react";
@@ -26,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
 	{ href: "/skills", label: "Skills", icon: Cpu },
 	{ href: "/education", label: "Education", icon: GraduationCap },
 	{ href: "/about", label: "About", icon: UserRound },
+	{ href: "/blog", label: "Blog", icon: Rss },
 	{ href: "/contact", label: "Contact", icon: Mail },
 	{ href: "/atlas", label: "Atlas", icon: Sparkles },
 ];

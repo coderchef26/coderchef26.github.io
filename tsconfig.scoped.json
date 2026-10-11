@@ -18,6 +18,7 @@
 		"src/lib/nav.ts",
 		"src/lib/toast.ts",
 		"src/lib/github.ts",
+		"src/lib/subscribe.ts",
 		"src/components/hud/**/*.tsx",
 		"src/components/motion/**/*.tsx",
 		"src/components/workspaces/**/*.tsx",
@@ -26,6 +27,10 @@
 		"src/app/about/page.tsx",
 		"src/app/atlas/page.tsx",
 		"src/app/projects/**/*.tsx",
+		"src/app/blog/**/*.tsx",
+		"src/app/unsubscribe/**/*.tsx",
+		"src/app/api/subscribe/**/*.ts",
+		"src/app/api/notify-subscribers/**/*.ts",
 		"src/app/not-found.tsx",
 		"src/lib/console/**/*.ts"
 	],

@@ -12,6 +12,9 @@ export const metadata: Metadata = {
 		"Role-targeted resume generator: scanning, matching, building and exporting a versioned resume vault.",
 };
 
+/** ISR: content comes from Supabase via the provider; refresh every 5 min. */
+export const revalidate = 300;
+
 export default async function ResumePage() {
 	const [stages, status, vault] = await Promise.all([
 		getResumeStages(),

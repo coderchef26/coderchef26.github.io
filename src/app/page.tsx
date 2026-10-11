@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { HomeWorkspace } from "@/components/workspaces/HomeWorkspace";
 import { createClient } from "@/prismicio";
 
+/** ISR: content comes from Supabase via the provider; refresh every 5 min. */
+export const revalidate = 300;
+
 /** Identity (name / role) now comes from the content provider's profile. */
 export default function Home() {
 	return <HomeWorkspace />;
