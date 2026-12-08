@@ -611,8 +611,27 @@ a {
 		text-transform: uppercase;
 	}
 
-	/* Phones: icons only, labels for screen readers */
+	/* Phones: icons only, labels for screen readers. All items share the
+	   row equally so none are cut off or hidden behind a sideways scroll. */
 	@media (max-width: 480px) {
+		.os-dock-inner {
+			justify-content: stretch;
+			gap: 0;
+			padding-inline: 0;
+			overflow-x: hidden;
+		}
+
+		.os-dock-inner > li {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+
+		.os-dock-item {
+			min-width: 0;
+			width: 100%;
+			padding-inline: 0;
+		}
+
 		.os-dock-label {
 			position: absolute;
 			width: 1px;
