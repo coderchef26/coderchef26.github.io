@@ -1,107 +1,70 @@
-'use client'
+import { Radar } from "lucide-react";
+import type { Metadata } from "next";
+import { DisplayTitle, Panel, TerminalWell } from "@/components/hud";
+import { ViewTransitionLink } from "@/components/motion/ViewTransitionLink";
+import { Rise, Workspace } from "@/components/motion/Workspace";
+import { Reactor } from "@/components/reactor/Reactor";
+import { NAV_ITEMS } from "@/lib/nav";
 
-import React from 'react'
-import { motion } from 'framer-motion'
-import { Typography, Container } from '@mui/material'
-import { Button } from '@/components/ui/Button'
-import Link from 'next/link'
-import { Home, ArrowBack } from '@mui/icons-material'
+export const metadata: Metadata = {
+	title: "Signal Lost — 404 | Alshafaraz Gazi",
+	description: "The requested route does not exist in this workspace.",
+	robots: { index: false, follow: true },
+};
 
+/**
+ * 404 — "Signal Lost" workspace. Server component rendered inside the
+ * OS shell (layout.tsx), so the status bar and dock stay available.
+ * Recovery = the same NAV_ITEMS that drive the dock; no client JS.
+ */
 export default function NotFound() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 bg-mesh-gradient relative overflow-hidden">
-      {/* Background Animation */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          className="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-30 dark:opacity-20"
-          animate={{
-            x: [0, 100, 0],
-            y: [0, -50, 0],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-        />
-        <motion.div
-          className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-30 dark:opacity-20"
-          animate={{
-            x: [0, -100, 0],
-            y: [0, 50, 0],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-        />
-      </div>
+	return (
+		<Workspace>
+			<Rise>
+				<div className="lost-head">
+					<DisplayTitle eyebrow="Error 404 · Signal Lost">
+						Route Not Found
+					</DisplayTitle>
+					<Reactor size="md" state="idle" className="lost-reactor" />
+				</div>
+			</Rise>
 
-      <Container maxWidth="md" className="relative z-10">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="mb-8"
-          >
-            <Typography
-              variant="h1"
-              className="text-8xl md:text-9xl font-bold gradient-text mb-4"
-            >
-              404
-            </Typography>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-          >
-            <Typography
-              variant="h2"
-              className="text-gray-700 dark:text-gray-300 mb-4 text-2xl md:text-3xl font-medium"
-            >
-              Page Not Found
-            </Typography>
-            <Typography
-              variant="body1"
-              className="text-gray-600 dark:text-gray-400 mb-8 text-lg max-w-md mx-auto"
-            >
-              The page you're looking for seems to have wandered off into the digital void.
-            </Typography>
-          </motion.div>
+			<Rise>
+				<Panel
+					eyebrow="Diagnostics"
+					title="Trace"
+					marked
+					actions={<Radar size={16} aria-hidden="true" />}
+				>
+					<TerminalWell
+						animated
+						heading="// route resolver — no matching workspace"
+						rows={[
+							{ head: "SCAN", cells: ["workspace index", "NOT FOUND"] },
+							{ head: "SCAN", cells: ["mission archive", "NOT FOUND"] },
+							{ head: "ERR", cells: ["invalid navigation coordinates"] },
+							{ head: "HINT", cells: ["pick a workspace below"] },
+						]}
+					/>
+				</Panel>
+			</Rise>
 
-          <motion.div
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
-          >
-            <Link href="/">
-              <Button size="large" className="px-8 py-3">
-                <Home className="w-5 h-5 mr-2" />
-                Go Home
-              </Button>
-            </Link>
-            <Button 
-              variant="outlined" 
-              size="large" 
-              className="px-8 py-3"
-              onClick={() => window.history.back()}
-            >
-              <ArrowBack className="w-5 h-5 mr-2" />
-              Go Back
-            </Button>
-          </motion.div>
-        </motion.div>
-      </Container>
-    </div>
-  )
+			<Rise>
+				<Panel eyebrow="Recovery" title="Re-route">
+					<nav aria-label="Recovery routes" className="lost-grid">
+						{NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+							<ViewTransitionLink
+								key={href}
+								href={href}
+								className="dossier-nav lost-link"
+							>
+								<Icon size={16} aria-hidden="true" />
+								<span className="dossier-nav-name">{label}</span>
+							</ViewTransitionLink>
+						))}
+					</nav>
+				</Panel>
+			</Rise>
+		</Workspace>
+	);
 }

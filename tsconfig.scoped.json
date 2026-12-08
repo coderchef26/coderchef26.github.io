@@ -1,0 +1,38 @@
+{
+	// Fast typecheck for the CoderChef OS surface only.
+	//
+	// WHY: `tsconfig.check.json` reads the whole tree (three.js, @react-three/drei
+	// and @mui type trees dominate) and is I/O-bound on a mounted filesystem —
+	// it regularly exceeds a 45s command ceiling in the build sandbox. This
+	// config covers every file the OS shell/HUD/workspaces actually touch, so a
+	// nightly increment can be verified in ~20s.
+	//
+	// It is NOT a replacement for the full check. Run `npm run typecheck`
+	// locally before shipping.
+	"extends": "./tsconfig.json",
+	"include": [
+		"next-env.d.ts",
+		"prismicio-types.d.ts",
+		"src/lib/content/**/*.ts",
+		"src/lib/data/**/*.ts",
+		"src/lib/nav.ts",
+		"src/lib/toast.ts",
+		"src/lib/github.ts",
+		"src/lib/subscribe.ts",
+		"src/components/hud/**/*.tsx",
+		"src/components/motion/**/*.tsx",
+		"src/components/workspaces/**/*.tsx",
+		"src/app/skills/page.tsx",
+		"src/app/education/page.tsx",
+		"src/app/about/page.tsx",
+		"src/app/atlas/page.tsx",
+		"src/app/projects/**/*.tsx",
+		"src/app/blog/**/*.tsx",
+		"src/app/unsubscribe/**/*.tsx",
+		"src/app/api/subscribe/**/*.ts",
+		"src/app/api/notify-subscribers/**/*.ts",
+		"src/app/not-found.tsx",
+		"src/lib/console/**/*.ts"
+	],
+	"exclude": ["node_modules", ".next"]
+}

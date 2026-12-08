@@ -1,302 +1,337 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Typography, Container, Grid, Chip, IconButton, Box } from '@mui/material'
-import { Card, CardContent } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
-import { FeaturedProjectsCarousel } from '@/components/ui/FeaturedProjectsCarousel'
-import { GitHub, ExternalLink, Filter } from '@mui/icons-material'
-import Image from 'next/image'
+import { FC, useState, useMemo } from "react";
+import { Content } from "@prismicio/client";
+import { SliceComponentProps } from "@prismicio/react";
+import { motion } from "framer-motion";
+import { FaGithub, FaExternalLinkAlt, FaCode, FaRocket, FaStar, FaUser } from "react-icons/fa";
 
-export interface Project {
-  id: string
-  title: string
-  description: string
-  image: string
-  technologies: string[]
-  githubUrl?: string
-  liveUrl?: string
-  featured?: boolean
-  category: 'web' | 'mobile' | 'desktop' | 'other'
+import SliceContainer from "@/components/slice-internals/SliceContainer";
+import FilterButtons from "@/components/slice-internals/FilterButtons";
+import { useSliceAtlas } from "@/hooks/useSliceAtlas";
+import { componentStyles } from "@/lib/theme/components";
+import { themeColors, themeEffects } from "@/lib/theme/colors";
+import { animationPresets } from "@/lib/animations/slice-animations";
+import { sliceHelpers } from "@/lib/utils/slice-helpers";
+import HolographicCard from "@/components/ui/HolographicCard";
+import HolographicText from "@/components/ui/HolographicText";
+
+/**
+ * Props for `Projects`.
+ */
+export type ProjectsProps = SliceComponentProps<Content.ProjectsSlice>;
+
+interface ProjectItem {
+  project_title?: string;
+  project_slug?: string;
+  project_tagline?: string;
+  project_description?: any;
+  project_status?: string;
+  technologies?: Array<{ tech_name?: string; tech_category?: string }>;
+  live_url?: any;
+  github_url?: any;
+  featured_image?: any;
+  client_name?: string;
+  is_featured?: boolean;
+  display_order?: number;
+  color_scheme?: string;
+  voice_summary?: string;
+  ai_keywords?: string;
 }
 
-export interface ProjectsSliceProps {
-  title?: string
-  subtitle?: string
-  projects?: Project[]
-  showFilters?: boolean
-}
+/**
+ * Component for "Projects" Slices - Portfolio Projects Showcase.
+ */
+const Projects: FC<ProjectsProps> = ({ slice }) => {
+  const [selectedTech, setSelectedTech] = useState<string>('all');
+  const { announceSlice, generateVoiceCommand } = useSliceAtlas();
 
-const defaultProjects: Project[] = [
-  {
-    id: '1',
-    title: 'MUI Carousel Component',
-    description: 'A modern, customizable carousel component for React Material-UI with TypeScript support and comprehensive demo examples.',
-    image: '/images/projects/components.svg',
-    technologies: ['React', 'TypeScript', 'Material-UI', 'Next.js', 'CSS-in-JS'],
-    githubUrl: 'https://github.com/gazi786/mui-carousel',
-    liveUrl: 'https://gazi786.github.io/mui-carousel/',
-    featured: true,
-    category: 'web'
-  },
-  {
-    id: '2',
-    title: 'E-Commerce Platform',
-    description: 'A modern e-commerce platform built with Next.js, featuring real-time inventory, payment integration, and admin dashboard.',
-    image: '/images/projects/ecommerce.svg',
-    technologies: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Stripe'],
-    githubUrl: 'https://github.com/gazi786/ecommerce-platform',
-    liveUrl: 'https://ecommerce-demo.vercel.app',
-    featured: true,
-    category: 'web'
-  },
-  {
-    id: '3',
-    title: 'Task Management App',
-    description: 'A collaborative task management application with real-time updates, drag-and-drop functionality, and team collaboration features.',
-    image: '/images/projects/taskmanager.svg',
-    technologies: ['React', 'Node.js', 'Socket.io', 'MongoDB', 'Material-UI'],
-    githubUrl: 'https://github.com/gazi786/task-manager',
-    liveUrl: 'https://taskmanager-demo.netlify.app',
-    featured: true,
-    category: 'web'
-  },
-  {
-    id: '3',
-    title: 'Portfolio CMS',
-    description: 'A headless CMS built with Strapi for managing portfolio content, with a beautiful admin interface and RESTful API.',
-    image: '/images/projects/cms.svg',
-    technologies: ['Strapi', 'React', 'PostgreSQL', 'AWS S3', 'Docker'],
-    githubUrl: 'https://github.com/gazi786/portfolio-cms',
-    featured: false,
-    category: 'web'
-  },
-  {
-    id: '4',
-    title: 'React Component Library',
-    description: 'A comprehensive component library with TypeScript support, Storybook documentation, and npm package distribution.',
-    image: '/images/projects/components.svg',
-    technologies: ['React', 'TypeScript', 'Storybook', 'Jest', 'Rollup'],
-    githubUrl: 'https://github.com/gazi786/react-components',
-    liveUrl: 'https://components.gazi786.dev',
-    featured: false,
-    category: 'other'
-  }
-]
+  // Extract projects from Prismic
+  const projects = useMemo(() => {
+    if (!slice?.items) return [];
+    
+    return slice.items
+      .filter((item: any) => item.project_title)
+      .map((item: any, index: number) => ({
+        project_title: sliceHelpers.extractText(item.project_title),
+        project_slug: sliceHelpers.extractText(item.project_slug),
+        project_tagline: sliceHelpers.extractText(item.project_tagline),
+        project_description: sliceHelpers.extractRichText(item.project_description),
+        project_status: sliceHelpers.extractText(item.project_status) || 'Completed',
+        technologies: item.technologies || [],
+        live_url: item.live_url,
+        github_url: item.github_url,
+        featured_image: sliceHelpers.extractImage(item.featured_image),
+        client_name: sliceHelpers.extractText(item.client_name),
+        is_featured: item.is_featured === true,
+        display_order: item.display_order || index,
+        color_scheme: sliceHelpers.extractText(item.color_scheme) || 'cyan',
+        voice_summary: sliceHelpers.extractText(item.voice_summary),
+        ai_keywords: sliceHelpers.extractText(item.ai_keywords)
+      }))
+      .sort((a, b) => {
+        // Featured projects first, then by display order
+        if (a.is_featured && !b.is_featured) return -1;
+        if (!a.is_featured && b.is_featured) return 1;
+        return (a.display_order || 0) - (b.display_order || 0);
+      });
+  }, [slice]);
 
-export const ProjectsSlice: React.FC<ProjectsSliceProps> = ({
-  title = "Featured Projects",
-  subtitle = "Some of my recent work that I'm proud to share",
-  projects = defaultProjects,
-  showFilters = true
-}) => {
-  const [filter, setFilter] = useState<string>('all')
-  const [visibleProjects, setVisibleProjects] = useState(6)
+  // Get unique technologies for filtering
+  const technologies = useMemo(() => {
+    const techSet = new Set<string>();
+    projects.forEach(project => {
+      project.technologies?.forEach((tech: any) => {
+        if (tech.tech_name) techSet.add(tech.tech_name);
+      });
+    });
+    return ['all', ...Array.from(techSet)];
+  }, [projects]);
 
-  const categories = ['all', 'web', 'mobile', 'desktop', 'other']
-  const filteredProjects = filter === 'all' 
-    ? projects 
-    : projects.filter(project => project.category === filter)
+  // Filter projects based on selected technology
+  const filteredProjects = useMemo(() => {
+    if (selectedTech === 'all') return projects;
+    return projects.filter(project => 
+      project.technologies?.some((tech: any) => tech.tech_name === selectedTech)
+    );
+  }, [projects, selectedTech]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.2,
-        staggerChildren: 0.1
+  // Announce slice load for accessibility
+  if (typeof window !== 'undefined' && projects.length > 0) {
+    announceSlice(`Projects section loaded with ${projects.length} projects`);
+    
+    // Voice command for featured projects
+    generateVoiceCommand("show featured projects", () => {
+      const featured = projects.filter(p => p.is_featured);
+      const message = `Found ${featured.length} featured projects: ${featured.map(p => p.project_title).join(', ')}`;
+      if (window.speechSynthesis) {
+        const utterance = new SpeechSynthesisUtterance(message);
+        window.speechSynthesis.speak(utterance);
       }
-    }
+    });
   }
 
-  const itemVariants = {
-    hidden: { y: 30, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut"
-      }
-    }
-  }
-
-  const cardVariants = {
-    hidden: { scale: 0.8, opacity: 0 },
-    visible: { 
-      scale: 1, 
-      opacity: 1,
-      transition: { duration: 0.5 }
-    },
-    exit: { 
-      scale: 0.8, 
-      opacity: 0,
-      transition: { duration: 0.3 }
-    }
-  }
+  // Get status badge color
+  const getStatusColor = (status?: string) => {
+    const statusMap: Record<string, string> = {
+      'Completed': 'green',
+      'In Progress': 'yellow',
+      'Maintained': 'blue',
+      'Archived': 'gray',
+      'Beta': 'orange',
+      'Production': 'green'
+    };
+    return statusMap[status || 'Completed'] || 'blue';
+  };
 
   return (
-    <section id="projects" className="section-padding bg-white dark:bg-gray-800">
-      <Container maxWidth="lg">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          <motion.div variants={itemVariants} className="text-center mb-16">
-            <Typography variant="h2" className="gradient-text mb-4">
-              {title}
-            </Typography>
-            <Typography variant="body1" className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">
-              {subtitle}
-            </Typography>
-            <div className="w-20 h-1 bg-gradient-to-r from-blue-600 to-purple-600 mx-auto rounded-full" />
-          </motion.div>
+    <section
+      data-slice-type={slice.slice_type}
+      data-slice-variation={slice.variation}
+    >
+      <SliceContainer
+        title="Featured Projects"
+        subtitle="Showcasing innovative solutions and technical excellence"
+        isEmpty={projects.length === 0}
+        emptyStateConfig={{
+          title: 'No Projects Data',
+          description: 'Projects will appear here once added.'
+        }}
+      >
+        {/* Technology Filters */}
+        {technologies.length > 2 && (
+          <FilterButtons
+            categories={technologies}
+            activeFilter={selectedTech}
+            onFilterChange={setSelectedTech}
+          />
+        )}
 
-          {/* Featured Projects Carousel */}
-          {projects.filter(p => p.featured).length > 0 && (
-            <motion.div variants={itemVariants} className="mb-20">
-              <Typography variant="h3" className="text-center mb-8 font-semibold text-gray-900 dark:text-white">
-                Featured Projects
-              </Typography>
-              <FeaturedProjectsCarousel projects={projects} />
-            </motion.div>
-          )}
-
-          {/* All Projects Section */}
-          <motion.div variants={itemVariants} className="text-center mb-12">
-            <Typography variant="h3" className="font-semibold text-gray-900 dark:text-white mb-4">
-              All Projects
-            </Typography>
-            <Typography variant="body2" className="text-gray-600 dark:text-gray-400">
-              Explore my complete portfolio of work
-            </Typography>
-          </motion.div>
-
-          {showFilters && (
-            <motion.div variants={itemVariants} className="flex flex-wrap justify-center gap-2 mb-12">
-              {categories.map((category) => (
-                <Chip
-                  key={category}
-                  label={category.charAt(0).toUpperCase() + category.slice(1)}
-                  onClick={() => setFilter(category)}
-                  color={filter === category ? "primary" : "default"}
-                  variant={filter === category ? "filled" : "outlined"}
-                  className="cursor-pointer transition-all duration-300 hover:scale-105"
-                />
-              ))}
-            </motion.div>
-          )}
-
-          <motion.div variants={itemVariants}>
-            <Grid container spacing={4}>
-              <AnimatePresence mode="wait">
-                {filteredProjects.slice(0, visibleProjects).map((project, index) => (
-                  <Grid item xs={12} md={6} lg={4} key={project.id}>
-                    <motion.div
-                      variants={cardVariants}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      layout
-                    >
-                      <Card hover className="h-full group">
-                        <div className="relative overflow-hidden">
-                          <Image
-                            src={project.image}
-                            alt={project.title}
-                            width={400}
-                            height={250}
-                            className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                            <div className="flex space-x-4">
-                              {project.githubUrl && (
-                                <IconButton
-                                  href={project.githubUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="bg-white/20 backdrop-blur-sm text-white hover:bg-white/30"
-                                >
-                                  <GitHub />
-                                </IconButton>
-                              )}
-                              {project.liveUrl && (
-                                <IconButton
-                                  href={project.liveUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="bg-white/20 backdrop-blur-sm text-white hover:bg-white/30"
-                                >
-                                  <ExternalLink />
-                                </IconButton>
-                              )}
-                            </div>
-                          </div>
-                          {project.featured && (
-                            <Chip
-                              label="Featured"
-                              size="small"
-                              className="absolute top-4 left-4 bg-blue-600 text-white"
-                            />
-                          )}
-                        </div>
-                        
-                        <CardContent className="p-6">
-                          <Typography variant="h6" className="font-semibold mb-2 text-gray-900 dark:text-white">
-                            {project.title}
-                          </Typography>
-                          <Typography variant="body2" className="text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">
-                            {project.description}
-                          </Typography>
-                          <div className="flex flex-wrap gap-1 mb-4">
-                            {project.technologies.slice(0, 3).map((tech, techIndex) => (
-                              <Chip
-                                key={techIndex}
-                                label={tech}
-                                size="small"
-                                variant="outlined"
-                                className="text-xs"
-                              />
-                            ))}
-                            {project.technologies.length > 3 && (
-                              <Chip
-                                label={`+${project.technologies.length - 3}`}
-                                size="small"
-                                variant="outlined"
-                                className="text-xs"
-                              />
-                            )}
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <Button variant="text" size="small">
-                              Learn More
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  </Grid>
-                ))}
-              </AnimatePresence>
-            </Grid>
-          </motion.div>
-
-          {filteredProjects.length > visibleProjects && (
-            <motion.div variants={itemVariants} className="text-center mt-12">
-              <Button
-                onClick={() => setVisibleProjects(prev => prev + 6)}
-                variant="outlined"
-                size="large"
+        {/* Holographic Projects Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredProjects.map((project, index) => (
+            <motion.div
+              key={`project-${index}`}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={animationPresets.cardGrid.card}
+              custom={index}
+              className={`group relative ${project.is_featured ? 'md:col-span-2 lg:col-span-2' : ''}`}
+            >
+              <HolographicCard
+                variant={project.is_featured ? "elevated" : "default"}
+                title={project.project_title}
+                subtitle={project.project_tagline}
+                className="h-full group"
               >
-                Load More Projects
-              </Button>
+                {/* Featured Badge */}
+                {project.is_featured && (
+                  <div className="absolute top-2 right-2 z-30">
+                    <span className="flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full bg-gradient-to-r from-yellow-400 to-orange-400 text-slate-900">
+                      <FaStar className="w-3 h-3" />
+                      <HolographicText variant="data" className="text-slate-900 font-mono">
+                        FEATURED
+                      </HolographicText>
+                    </span>
+                  </div>
+                )}
+
+                {/* Holographic Project Image */}
+                {project.featured_image && (
+                  <div className="relative h-48 overflow-hidden bg-gradient-to-br from-slate-800 to-slate-900 mb-4">
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent z-10" />
+                    <img 
+                      src={project.featured_image.src || '/placeholder.jpg'} 
+                      alt={project.featured_image.alt || project.project_title}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                    
+                    {/* Holographic Overlay on Hover */}
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                      <div className="w-20 h-20 rounded-full bg-cyan-500/20 animate-pulse backdrop-blur-sm border-2 border-cyan-400/50 flex items-center justify-center">
+                        <FaRocket className="w-8 h-8 text-cyan-400" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Project Status & Info */}
+                <div className="flex items-center justify-between mb-4">
+                  <HolographicText variant="data">
+                    PROJECT STATUS
+                  </HolographicText>
+                  <span className={`px-2 py-1 text-xs rounded-full bg-${getStatusColor(project.project_status)}-500/20 text-${getStatusColor(project.project_status)}-400 border border-${getStatusColor(project.project_status)}-500/30`}>
+                    <HolographicText variant="caption">
+                      {project.project_status}
+                    </HolographicText>
+                  </span>
+                </div>
+
+                {/* Project Description */}
+                {project.project_description && (
+                  <div className="mb-4">
+                    <HolographicText variant="body" className="line-clamp-3">
+                      {project.project_description}
+                    </HolographicText>
+                  </div>
+                )}
+
+                {/* Client Info */}
+                {project.client_name && (
+                  <div className="flex items-center gap-2 mb-4">
+                    <FaUser className="w-3 h-3 text-cyan-400" />
+                    <HolographicText variant="caption">
+                      CLIENT: {project.client_name.toUpperCase()}
+                    </HolographicText>
+                  </div>
+                )}
+
+                {/* Technologies - Holographic Tags */}
+                {project.technologies && project.technologies.length > 0 && (
+                  <div className="mb-4">
+                    <HolographicText variant="data" className="mb-2">
+                      TECH STACK
+                    </HolographicText>
+                    <div className="flex flex-wrap gap-2">
+                      {project.technologies.slice(0, 5).map((tech: any, techIndex: number) => (
+                        <span
+                          key={techIndex}
+                          className="px-2 py-1 text-xs rounded-md bg-slate-700/50 text-cyan-300 border border-cyan-400/30 font-mono uppercase tracking-wide"
+                        >
+                          {tech.tech_name}
+                        </span>
+                      ))}
+                      {project.technologies.length > 5 && (
+                        <span className="px-2 py-1 text-xs rounded-md bg-slate-600/50 text-cyan-400/60 font-mono">
+                          +{project.technologies.length - 5} MORE
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Holographic Action Links */}
+                <div className="flex gap-3 pt-4 border-t border-cyan-400/30">
+                  {project.live_url && (
+                    <motion.a
+                      href={project.live_url.url || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 font-mono font-semibold uppercase tracking-wider transition-all duration-300"
+                      whileHover={{ 
+                        scale: 1.05,
+                        boxShadow: '0 0 25px rgba(0, 212, 255, 0.6)'
+                      }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <FaExternalLinkAlt className="w-3 h-3" />
+                      <HolographicText variant="command" className="text-slate-900">
+                        VIEW LIVE
+                      </HolographicText>
+                    </motion.a>
+                  )}
+
+                  {project.github_url && (
+                    <motion.a
+                      href={project.github_url.url || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg border-2 border-cyan-400 text-cyan-400 font-mono font-semibold uppercase tracking-wider hover:bg-cyan-400/10 transition-all duration-300"
+                      whileHover={{ 
+                        scale: 1.05,
+                        borderColor: '#00d4ff',
+                        boxShadow: '0 0 20px rgba(0, 212, 255, 0.4)'
+                      }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <FaGithub className="w-3 h-3" />
+                      <HolographicText variant="command">
+                        SOURCE CODE
+                      </HolographicText>
+                    </motion.a>
+                  )}
+                  
+                  {!project.live_url && !project.github_url && project.project_slug && (
+                    <motion.button
+                      className="flex items-center gap-2 px-4 py-2 text-sm rounded-lg border border-cyan-400/60 text-cyan-400 font-mono font-semibold uppercase tracking-wider hover:bg-cyan-400/10 transition-all duration-300"
+                      whileHover={{ 
+                        scale: 1.05,
+                        borderColor: '#00d4ff',
+                        boxShadow: '0 0 15px rgba(0, 212, 255, 0.3)'
+                      }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <FaRocket className="w-3 h-3" />
+                      <HolographicText variant="command">
+                        VIEW DETAILS
+                      </HolographicText>
+                    </motion.button>
+                  )}
+                </div>
+              </HolographicCard>
             </motion.div>
-          )}
-        </motion.div>
-      </Container>
+          ))}
+        </div>
+
+        {/* Show More Projects (if many) */}
+        {projects.length > 6 && filteredProjects.length === projects.length && (
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={animationPresets.sliceSection.item}
+            className="text-center mt-12"
+          >
+            <button className={`px-8 py-3 rounded-lg bg-gradient-to-r ${themeColors.primaryGradient} text-slate-900 font-semibold ${themeEffects.transition} hover:shadow-lg hover:shadow-cyan-500/25 hover:scale-105`}>
+              <FaCode className="inline-block mr-2" />
+              View All {projects.length} Projects
+            </button>
+          </motion.div>
+        )}
+      </SliceContainer>
     </section>
-  )
-}
+  );
+};
+
+export default Projects;

@@ -1,0 +1,99 @@
+/* ============================================================
+   CoderChef OS — Reactor core (plan §5 "Dial idle", Phase 4)
+   The one canonical reactor: pure SVG + CSS, zero JS.
+   Etched light on glass — thin strokes, soft glow, slow ambient
+   rotation. All motion is transform/opacity, reduced-motion safe.
+   ============================================================ */
+
+@layer components {
+	.reactor {
+		display: block;
+		aspect-ratio: 1;
+		color: var(--color-accent);
+
+		/* Idle timing (plan §5: outer 80s, inner counter 50s) */
+		--reactor-spin-outer: 80s;
+		--reactor-spin-arc: 50s;
+		--reactor-spin-core: 64s;
+		--reactor-core-opacity: 0.8;
+		--reactor-glow: drop-shadow(0 0 10px hsl(193 90% 65% / 0.35));
+	}
+
+	/* ---- Size family (container-query aware) ---- */
+	.reactor[data-size="sm"] {
+		width: clamp(64px, 10cqw, 96px);
+	}
+
+	.reactor[data-size="md"] {
+		width: clamp(120px, 18cqw, 180px);
+	}
+
+	.reactor[data-size="lg"] {
+		width: clamp(200px, 30cqw, 320px);
+	}
+
+	/* ---- Active: brighter core, faster rings, stronger glow ---- */
+	.reactor[data-state="active"] {
+		--reactor-spin-outer: 20s;
+		--reactor-spin-arc: 12s;
+		--reactor-spin-core: 16s;
+		--reactor-core-opacity: 1;
+		--reactor-glow: drop-shadow(0 0 18px hsl(193 90% 65% / 0.55))
+			drop-shadow(0 0 4px hsl(193 90% 80% / 0.7));
+	}
+
+	/* Rings rotate around their own center */
+	.reactor-ring-outer,
+	.reactor-ring-arc,
+	.reactor-ring-core,
+	.reactor-breath {
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+
+	.reactor-core-group {
+		filter: var(--reactor-glow);
+	}
+
+	.reactor-breath {
+		opacity: var(--reactor-core-opacity);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.reactor-ring-outer {
+			animation: reactor-spin var(--reactor-spin-outer) linear infinite;
+		}
+
+		.reactor-ring-arc {
+			/* counter-clockwise */
+			animation: reactor-spin var(--reactor-spin-arc) linear infinite reverse;
+		}
+
+		.reactor-ring-core {
+			animation: reactor-spin var(--reactor-spin-core) linear infinite;
+		}
+
+		.reactor-breath {
+			animation: reactor-breathe var(--dur-ambient) ease-in-out infinite;
+		}
+	}
+
+	@keyframes reactor-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	/* Breathing glow: subtle opacity/scale pulse (±15%, plan §5) */
+	@keyframes reactor-breathe {
+		0%,
+		100% {
+			opacity: calc(var(--reactor-core-opacity) * 0.78);
+			transform: scale(1);
+		}
+		50% {
+			opacity: var(--reactor-core-opacity);
+			transform: scale(1.05);
+		}
+	}
+}

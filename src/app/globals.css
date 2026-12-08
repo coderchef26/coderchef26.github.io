@@ -1,131 +1,732 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/hud.css"; /* HUD kit (Phase 2) */
+@import "../styles/reactor.css"; /* Arc reactor (Phase 4) */
+@import "./stark-ui.css"; /* legacy — pruned as slices migrate to the HUD kit */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+	--background: #0a0a0f;
+	--foreground: #00d4ff;
+	--primary: #00d4ff;
+	--primary-foreground: #0a0a0f;
+	--secondary: #1a1a2e;
+	--secondary-foreground: #00d4ff;
+	--accent: #ff6b6b;
+	--accent-foreground: #0a0a0f;
+	--muted: #16213e;
+	--muted-foreground: #64748b;
+	--border: #1e293b;
+	--input: #1e293b;
+	--ring: #00d4ff;
+	--destructive: #ff4757;
+	--destructive-foreground: #ffffff;
+	--warning: #ffa502;
+	--warning-foreground: #0a0a0f;
+	--success: #26de81;
+	--success-foreground: #0a0a0f;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --secondary: #1e293b;
-    --secondary-foreground: #f1f5f9;
-  }
+	:root {
+		--background: #0a0a0f;
+		--foreground: #00d4ff;
+		--secondary: #1a1a2e;
+		--secondary-foreground: #00d4ff;
+	}
 }
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
+	max-width: 100vw;
+	overflow-x: hidden;
+	scroll-behavior: smooth;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+	color: var(--foreground);
+	background: var(--background);
+	font-family:
+		"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+/* NOTE: the old unlayered `* { padding:0; margin:0 }` reset was removed —
+   it sat outside @layer and overrode all layered component padding.
+   Tailwind preflight owns the reset now. */
 
 a {
-  color: inherit;
-  text-decoration: none;
+	color: inherit;
+	text-decoration: none;
 }
 
 @layer base {
-  h1, h2, h3, h4, h5, h6 {
-    font-weight: 600;
-    line-height: 1.2;
-  }
-  
-  h1 {
-    @apply text-4xl md:text-6xl font-bold;
-  }
-  
-  h2 {
-    @apply text-3xl md:text-4xl font-semibold;
-  }
-  
-  h3 {
-    @apply text-2xl md:text-3xl font-medium;
-  }
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	/* Fluid headings — tokens.css scale, no breakpoint jumps (plan §2) */
+	h1 {
+		font-size: var(--text-2xl);
+		font-weight: 700;
+	}
+
+	h2 {
+		font-size: var(--text-xl);
+		font-weight: 600;
+	}
+
+	h3 {
+		font-size: var(--text-lg);
+		font-weight: 500;
+	}
 }
 
 @layer components {
-  .section-padding {
-    @apply py-16 md:py-24 px-4;
-  }
-  
-  .container-custom {
-    @apply max-w-7xl mx-auto w-full;
-  }
-  
-  .gradient-text {
-    @apply bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent;
-  }
-  
-  .glass-effect {
-    @apply bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border border-white/20 dark:border-gray-800/50;
-  }
+	.section-padding {
+		padding: 4rem 1rem;
+	}
+
+	@media (min-width: 768px) {
+		.section-padding {
+			padding: 6rem 1rem;
+		}
+	}
+
+	.container-custom {
+		max-width: 80rem;
+		margin-left: auto;
+		margin-right: auto;
+		width: 100%;
+	}
+
+	.gradient-text {
+		background: linear-gradient(to right, #2563eb, #9333ea);
+		background-clip: text;
+		-webkit-background-clip: text;
+		color: transparent;
+	}
+
+	.glass-effect {
+		background-color: rgba(255, 255, 255, 0.8);
+		backdrop-filter: blur(12px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+	}
+
+	.dark .glass-effect {
+		background-color: rgba(17, 24, 39, 0.8);
+		border-color: rgba(31, 41, 55, 0.5);
+	}
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  
-  .animation-delay-200 {
-    animation-delay: 0.2s;
-  }
-  
-  .animation-delay-400 {
-    animation-delay: 0.4s;
-  }
-  
-  .animation-delay-600 {
-    animation-delay: 0.6s;
-  }
+	.text-balance {
+		text-wrap: balance;
+	}
 
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
+	.animation-delay-200 {
+		animation-delay: 0.2s;
+	}
 
-  .hover-float {
-    transition: transform 0.3s ease;
-  }
+	.animation-delay-400 {
+		animation-delay: 0.4s;
+	}
 
-  .hover-float:hover {
-    transform: translateY(-5px);
-  }
+	.animation-delay-600 {
+		animation-delay: 0.6s;
+	}
 
-  .bg-mesh-gradient {
-    background: 
-      radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
-      radial-gradient(circle at 40% 40%, rgba(59, 130, 246, 0.3) 0%, transparent 50%);
-  }
+	.animation-delay-2000 {
+		animation-delay: 2s;
+	}
+
+	.animation-delay-4000 {
+		animation-delay: 4s;
+	}
+
+	.line-clamp-3 {
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.hover-float {
+		transition: transform 0.3s ease;
+	}
+
+	.hover-float:hover {
+		transform: translateY(-5px);
+	}
+
+	.bg-mesh-gradient {
+		background:
+			radial-gradient(
+				circle at 20% 80%,
+				rgba(120, 119, 198, 0.3) 0%,
+				transparent 50%
+			),
+			radial-gradient(
+				circle at 80% 20%,
+				rgba(255, 119, 198, 0.3) 0%,
+				transparent 50%
+			),
+			radial-gradient(
+				circle at 40% 40%,
+				rgba(59, 130, 246, 0.3) 0%,
+				transparent 50%
+			);
+	}
+
+	/* Blob animation for creative background */
+	@keyframes blob {
+		0% {
+			transform: translate(0px, 0px) scale(1);
+		}
+		33% {
+			transform: translate(30px, -50px) scale(1.1);
+		}
+		66% {
+			transform: translate(-20px, 20px) scale(0.9);
+		}
+		100% {
+			transform: translate(0px, 0px) scale(1);
+		}
+	}
+
+	.animate-blob {
+		animation: blob 7s infinite;
+	}
+
+	/* Command-center UI effects */
+	@keyframes hologram-flicker {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		98% {
+			opacity: 1;
+		}
+		99% {
+			opacity: 0.98;
+		}
+	}
+
+	@keyframes scan-line {
+		0% {
+			transform: translateY(-100vh);
+		}
+		100% {
+			transform: translateY(100vh);
+		}
+	}
+
+	@keyframes glow-pulse {
+		0%,
+		100% {
+			box-shadow:
+				0 0 5px var(--primary),
+				0 0 10px var(--primary),
+				0 0 15px var(--primary);
+		}
+		50% {
+			box-shadow:
+				0 0 10px var(--primary),
+				0 0 20px var(--primary),
+				0 0 30px var(--primary);
+		}
+	}
+
+	@keyframes matrix-rain {
+		0% {
+			transform: translateY(-100vh);
+		}
+		100% {
+			transform: translateY(100vh);
+		}
+	}
+
+	@keyframes holographic-border {
+		0% {
+			border-color: var(--primary);
+		}
+		25% {
+			border-color: var(--accent);
+		}
+		50% {
+			border-color: var(--success);
+		}
+		75% {
+			border-color: var(--warning);
+		}
+		100% {
+			border-color: var(--primary);
+		}
+	}
+
+	.hologram {
+		animation: hologram-flicker 0.15s linear infinite;
+		background: linear-gradient(
+			90deg,
+			transparent 0%,
+			rgba(0, 212, 255, 0.1) 50%,
+			transparent 100%
+		);
+		position: relative;
+	}
+
+	.hologram::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: linear-gradient(
+			90deg,
+			transparent 0%,
+			rgba(0, 212, 255, 0.03) 50%,
+			transparent 100%
+		);
+		animation: scan-line 3s linear infinite;
+		pointer-events: none;
+	}
+
+	.stark-glow {
+		animation: glow-pulse 2s ease-in-out infinite;
+		border: 1px solid var(--primary);
+	}
+
+	.holographic-border {
+		border: 2px solid var(--primary);
+		animation: holographic-border 4s linear infinite;
+		background: rgba(0, 212, 255, 0.05);
+		position: relative;
+	}
+
+	.holographic-border::before {
+		content: "";
+		position: absolute;
+		top: -2px;
+		left: -2px;
+		right: -2px;
+		bottom: -2px;
+		background: linear-gradient(
+			45deg,
+			var(--primary),
+			var(--accent),
+			var(--success),
+			var(--warning)
+		);
+		border-radius: inherit;
+		z-index: -1;
+		opacity: 0.3;
+		filter: blur(4px);
+	}
+
+	.stark-grid {
+		background-image:
+			linear-gradient(rgba(0, 212, 255, 0.1) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px);
+		background-size: 20px 20px;
+	}
+
+	.stark-panel {
+		background: linear-gradient(
+			135deg,
+			rgba(26, 26, 46, 0.9) 0%,
+			rgba(16, 33, 62, 0.9) 100%
+		);
+		border: 1px solid rgba(0, 212, 255, 0.3);
+		backdrop-filter: blur(20px);
+		position: relative;
+		overflow: hidden;
+	}
+
+	.stark-panel::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: -100%;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			rgba(0, 212, 255, 0.2),
+			transparent
+		);
+		animation: sweep 3s infinite;
+	}
+
+	@keyframes sweep {
+		0% {
+			left: -100%;
+		}
+		100% {
+			left: 100%;
+		}
+	}
+
+	.circuit-pattern {
+		background-image: radial-gradient(
+			circle at 1px 1px,
+			rgba(0, 212, 255, 0.3) 1px,
+			transparent 0
+		);
+		background-size: 20px 20px;
+	}
+
+	.stark-text {
+		color: var(--primary);
+		text-shadow: 0 0 10px currentColor;
+		font-family: "Orbitron", "Inter", monospace;
+		letter-spacing: 0.05em;
+	}
+
+	.energy-core {
+		background: radial-gradient(
+			circle,
+			var(--primary) 0%,
+			var(--accent) 50%,
+			transparent 70%
+		);
+		animation: energy-pulse 2s ease-in-out infinite;
+	}
+
+	@keyframes energy-pulse {
+		0%,
+		100% {
+			transform: scale(1);
+			opacity: 0.8;
+		}
+		50% {
+			transform: scale(1.1);
+			opacity: 1;
+		}
+	}
+
+	.hud-element {
+		border: 1px solid var(--primary);
+		background: rgba(0, 212, 255, 0.05);
+		position: relative;
+		overflow: hidden;
+	}
+
+	.hud-element::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 20px;
+		height: 20px;
+		border-top: 2px solid var(--accent);
+		border-right: 2px solid var(--accent);
+	}
+
+	.hud-element::before {
+		content: "";
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 20px;
+		height: 20px;
+		border-bottom: 2px solid var(--accent);
+		border-left: 2px solid var(--accent);
+	}
 }
 
 @media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+	html {
+		color-scheme: dark;
+	}
+}
+
+/* ============================================================
+   CoderChef OS Shell — plan §3.1 (one device, every size)
+   ============================================================ */
+@layer components {
+	.os-shell {
+		display: grid;
+		grid-template-rows: var(--statusbar-h) minmax(0, 1fr) var(--dock-h);
+		height: 100dvh;
+		width: 100%;
+		position: relative;
+		isolation: isolate;
+		background: var(--color-bg);
+		color: var(--color-text);
+		padding-left: env(safe-area-inset-left);
+		padding-right: env(safe-area-inset-right);
+	}
+
+	/* ---- Workspace surface: the only scrolling region ---- */
+	.os-surface {
+		position: relative;
+		z-index: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overflow-x: hidden;
+		overscroll-behavior: contain;
+		container-type: inline-size;
+		container-name: surface;
+		padding: var(--space-4) var(--space-4) var(--space-6);
+	}
+
+	/* ---- Status bar ---- */
+	.os-statusbar {
+		position: relative;
+		z-index: 2;
+		padding-top: env(safe-area-inset-top);
+		border-bottom: 1px solid var(--color-stroke);
+		background: linear-gradient(
+			to bottom,
+			hsl(206 50% 8% / 0.85),
+			hsl(206 50% 8% / 0.4)
+		);
+		backdrop-filter: blur(8px);
+	}
+
+	.os-statusbar-inner {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: var(--space-3);
+		height: 100%;
+		max-width: 1680px;
+		margin-inline: auto;
+		padding-inline: var(--space-4);
+	}
+
+	.os-eyebrow {
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-eyebrow);
+		text-transform: uppercase;
+	}
+
+	.os-meter {
+		display: inline-block;
+		width: clamp(28px, 4vw, 44px);
+		height: 10px;
+		border: 1px solid var(--color-stroke-bright);
+		border-radius: 3px;
+		padding: 1.5px;
+	}
+
+	.os-meter-fill {
+		display: block;
+		height: 100%;
+		width: 82%;
+		border-radius: 1.5px;
+		background: var(--color-ok);
+		box-shadow: 0 0 6px hsl(152 70% 55% / 0.5);
+	}
+
+	/* ---- Dock ---- */
+	.os-dock {
+		position: relative;
+		z-index: 2;
+		padding-bottom: env(safe-area-inset-bottom);
+		border-top: 1px solid var(--color-stroke);
+		background: linear-gradient(
+			to top,
+			hsl(206 50% 8% / 0.9),
+			hsl(206 50% 8% / 0.45)
+		);
+		backdrop-filter: blur(8px);
+	}
+
+	.os-dock-inner {
+		display: flex;
+		align-items: stretch;
+		justify-content: center;
+		gap: clamp(0.125rem, 1.2vw, 1.25rem);
+		height: 100%;
+		max-width: 1680px;
+		margin-inline: auto;
+		padding-inline: var(--space-2);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.os-dock-inner::-webkit-scrollbar {
+		display: none;
+	}
+
+	.os-dock-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		min-width: 44px;
+		height: 100%;
+		padding-inline: clamp(0.5rem, 1.6vw, 1.1rem);
+		color: var(--color-text-dim);
+		border-radius: var(--radius-tile);
+		transition:
+			color var(--dur-tap) var(--ease-hud),
+			filter var(--dur-tap) var(--ease-hud),
+			transform var(--dur-tap) var(--ease-hud);
+	}
+
+	.os-dock-item:hover {
+		color: var(--color-accent);
+	}
+
+	.os-dock-item:active {
+		transform: scale(0.97);
+	}
+
+	.os-dock-item[data-active] {
+		color: var(--color-accent-hot);
+		filter: drop-shadow(0 0 8px hsl(193 90% 65% / 0.55));
+	}
+
+	.os-dock-item:focus-visible {
+		outline: 2px solid var(--color-accent-hot);
+		outline-offset: -2px;
+	}
+
+	.os-dock-icon {
+		width: clamp(20px, 2.6vw, 26px);
+		height: clamp(20px, 2.6vw, 26px);
+		stroke-width: 1.5;
+	}
+
+	.os-dock-label {
+		font-family: var(--font-ui);
+		font-size: var(--text-xs);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	/* Phones: icons only, labels for screen readers */
+	@media (max-width: 480px) {
+		.os-dock-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+
+	/* ---- Ambient background (zero JS, plan §5) ---- */
+	.os-ambient {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.os-ambient-glow {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			ellipse 80% 60% at 50% 42%,
+			var(--color-bg-glow) 0%,
+			var(--color-bg) 78%
+		);
+	}
+
+	.os-ambient-grid {
+		position: absolute;
+		inset: 0;
+		opacity: 0.4;
+		background-image:
+			linear-gradient(hsl(210 8% 70% / 0.035) 1px, transparent 1px),
+			linear-gradient(90deg, hsl(210 8% 70% / 0.035) 1px, transparent 1px);
+		background-size: clamp(28px, 4vw, 48px) clamp(28px, 4vw, 48px);
+		mask-image: radial-gradient(
+			ellipse 90% 75% at 50% 45%,
+			black 30%,
+			transparent 95%
+		);
+	}
+
+	.os-ambient-scanline {
+		position: absolute;
+		inset-inline: 0;
+		top: -2px;
+		height: 2px;
+		opacity: 0.06;
+		background: linear-gradient(
+			to right,
+			transparent,
+			var(--color-accent),
+			transparent
+		);
+		filter: blur(0.5px);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.os-ambient-scanline {
+			animation: os-scan var(--dur-ambient) linear infinite;
+		}
+	}
+
+	@keyframes os-scan {
+		from {
+			transform: translateY(0);
+		}
+		to {
+			transform: translateY(100dvh);
+		}
+	}
+}
+
+/* ============================================================
+   View Transitions API — workspace-swap animation (plan §5 1a)
+   Old panels exit left, new panels enter right, ≤ 700ms total.
+   Framer Motion Rise/Workspace entrance acts as the natural
+   fallback for browsers without VT support.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-old(root) {
+		animation: vt-panels-out 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	::view-transition-new(root) {
+		animation: vt-panels-in 320ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+}
+
+/* Reduced-motion: instant swap, no animation */
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+}
+
+@keyframes vt-panels-out {
+	from {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateX(-18px);
+	}
+}
+
+@keyframes vt-panels-in {
+	from {
+		opacity: 0;
+		transform: translateX(18px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
 }

@@ -1,0 +1,57 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": true,
+		"includes": [
+			"**",
+			"!**/.next",
+			"!**/node_modules",
+			"!**/public",
+			"!**/.slicemachine",
+			"!**/prismicio-types.d.ts",
+			"!**/docs/shell-preview.html",
+			"!**/customtypes",
+			"!src/components/atlas",
+			"!src/components/effects",
+			"!src/components/navigation",
+			"!src/slices",
+			"!src/app/\\[uid\\]",
+			"!src/app/api"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"lineWidth": 80
+	},
+	"css": {
+		"parser": {
+			"cssModules": true,
+			"tailwindDirectives": true
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double",
+			"semicolons": "always",
+			"trailingCommas": "all"
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"a11y": {
+				"preset": "recommended"
+			}
+		}
+	},
+	"assist": {
+		"enabled": true
+	}
+}

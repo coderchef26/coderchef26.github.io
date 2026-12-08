@@ -1,61 +1,125 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import {
+	Inter,
+	JetBrains_Mono,
+	Michroma,
+	Orbitron,
+	Rajdhani,
+} from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from '@/components/providers/ThemeProvider';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { Shell } from "@/components/shell/Shell";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+/* New token fonts (plan §2) */
+const michroma = Michroma({
+	subsets: ["latin"],
+	weight: "400",
+	variable: "--font-michroma",
+	display: "swap",
 });
 
+const rajdhani = Rajdhani({
+	subsets: ["latin"],
+	weight: ["300", "400", "500", "600", "700"],
+	variable: "--font-rajdhani",
+	display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+	subsets: ["latin"],
+	variable: "--font-jetbrains",
+	display: "swap",
+});
+
+/* Legacy fonts — still referenced by un-migrated slices */
+const inter = Inter({
+	subsets: ["latin"],
+	variable: "--font-inter",
+	display: "swap",
+});
+
+const orbitron = Orbitron({
+	subsets: ["latin"],
+	variable: "--font-orbitron",
+	weight: ["400", "700", "900"],
+	display: "swap",
+});
+
+export const viewport: Viewport = {
+	themeColor: "#07090d",
+	width: "device-width",
+	initialScale: 1,
+	viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
-  title: "Alshafaraz Gazi - Full-Stack Developer & Creative Problem Solver",
-  description: "Portfolio of Alshafaraz Gazi, a passionate full-stack developer specializing in React, Next.js, Node.js, and modern web technologies. Creating exceptional user experiences and scalable solutions.",
-  keywords: ["Alshafaraz Gazi", "Full-Stack Developer", "React", "Next.js", "TypeScript", "Node.js", "Portfolio"],
-  authors: [{ name: "Alshafaraz Gazi" }],
-  creator: "Alshafaraz Gazi",
-  publisher: "Alshafaraz Gazi",
-  robots: "index, follow",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://gazi786.github.io",
-    title: "Alshafaraz Gazi - Full-Stack Developer",
-    description: "Portfolio showcasing modern web applications and creative solutions",
-    siteName: "Alshafaraz Gazi Portfolio",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Alshafaraz Gazi - Full-Stack Developer",
-    description: "Portfolio showcasing modern web applications and creative solutions",
-    creator: "@yourusername",
-  },
-  viewport: "width=device-width, initial-scale=1",
-  icons: {
-    icon: "/favicon.ico",
-  },
+	title: "Alshafaraz Gazi — Full-Stack Developer & System Architect",
+	description:
+		"Portfolio of Alshafaraz Gazi: a futuristic command-center portfolio. React, Next.js, TypeScript, C#, and modern web engineering.",
+	keywords: [
+		"Alshafaraz Gazi",
+		"Full-Stack Developer",
+		"React",
+		"Next.js",
+		"TypeScript",
+		"Node.js",
+		"Portfolio",
+	],
+	authors: [{ name: "Alshafaraz Gazi" }],
+	creator: "Alshafaraz Gazi",
+	publisher: "Alshafaraz Gazi",
+	robots: "index, follow",
+	openGraph: {
+		type: "website",
+		locale: "en_US",
+		url: "https://coderchef26.github.io",
+		title: "Alshafaraz Gazi — Full-Stack Developer",
+		description:
+			"A command-center portfolio: projects, experience, skills and an AI assistant on one glass surface.",
+		siteName: "Alshafaraz Gazi Portfolio",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: "Alshafaraz Gazi — Full-Stack Developer",
+		description:
+			"A command-center portfolio: projects, experience, skills and an AI assistant on one glass surface.",
+	},
+	icons: {
+		icon: "/favicon/favicon.ico",
+		shortcut: "/favicon/favicon-16x16.png",
+		apple: "/favicon/apple-touch-icon.png",
+		other: [
+			{
+				rel: "icon",
+				type: "image/png",
+				sizes: "32x32",
+				url: "/favicon/favicon-32x32.png",
+			},
+			{
+				rel: "icon",
+				type: "image/png",
+				sizes: "16x16",
+				url: "/favicon/favicon-16x16.png",
+			},
+		],
+	},
 };
 
 export default function RootLayout({
-  children,
+	children,
 }: Readonly<{
-  children: React.ReactNode;
+	children: React.ReactNode;
 }>) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <ThemeProvider>
-          <div className="flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">
-              {children}
-            </main>
-            <Footer />
-          </div>
-        </ThemeProvider>
-      </body>
-    </html>
-  );
+	return (
+		<html
+			lang="en"
+			className={`${michroma.variable} ${rajdhani.variable} ${jetbrains.variable} ${inter.variable} ${orbitron.variable}`}
+			suppressHydrationWarning
+		>
+			{/* suppressHydrationWarning: browser extensions (e.g. Grammarly)
+			    inject body attributes before React hydrates */}
+			<body className="font-ui antialiased" suppressHydrationWarning>
+				<Shell>{children}</Shell>
+			</body>
+		</html>
+	);
 }

@@ -3,6 +3,6 @@
     "./src/slices"
   ],
   "adapter": "@slicemachine/adapter-next",
-  "repositoryName": "gazi-portfolio",
-  "localSliceSimulatorURL": "http://localhost:3002/slice-simulator"
+  "repositoryName": "coderchef",
+  "localSliceSimulatorURL": "http://localhost:3005/slice-simulator"
 }

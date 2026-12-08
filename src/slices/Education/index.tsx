@@ -1,217 +1,274 @@
-'use client'
+"use client";
 
-import React from 'react'
-import { motion } from 'framer-motion'
-import { Typography, Container, Grid, Box } from '@mui/material'
-import { Card, CardContent } from '@/components/ui/Card'
-import { School, Award, Event } from '@mui/icons-material'
+import { FC, useState, useMemo } from "react";
+import { Content } from "@prismicio/client";
+import { SliceComponentProps } from "@prismicio/react";
+import { motion } from "framer-motion";
+import { FaGraduationCap, FaMapMarkerAlt, FaCalendarAlt, FaTrophy, FaBook, FaAward } from "react-icons/fa";
 
-export interface Education {
-  id: string
-  institution: string
-  degree: string
-  field: string
-  period: string
-  description?: string
-  achievements?: string[]
-  grade?: string
+import SliceContainer from "@/components/slice-internals/SliceContainer";
+import FilterButtons from "@/components/slice-internals/FilterButtons";
+import { useSliceAtlas } from "@/hooks/useSliceAtlas";
+import { componentStyles } from "@/lib/theme/components";
+import { themeColors, themeEffects } from "@/lib/theme/colors";
+import { animationPresets } from "@/lib/animations/slice-animations";
+import { sliceHelpers } from "@/lib/utils/slice-helpers";
+
+/**
+ * Props for `Education`.
+ */
+export type EducationProps = SliceComponentProps<Content.EducationSlice>;
+
+interface EducationItem {
+  institution_name?: string;
+  institution_logo?: any;
+  institution_location?: string;
+  degree_type?: string;
+  degree_tilte?: string; // Note: typo in model but keeping for consistency
+  field_of_study?: string;
+  start_date?: string;
+  end_date?: string;
+  is_current?: boolean;
+  graduation_year?: string;
+  gpa_score?: string;
+  thesis_title?: string;
+  thesis_description?: any;
+  relevant_coursework?: string;
+  key_achievements?: any;
+  extracurriculars?: any;
 }
 
-export interface EducationSliceProps {
-  title?: string
-  subtitle?: string
-  education?: Education[]
-}
+/**
+ * Component for "Education" Slices - Collection of Education with Repeatable Zones.
+ */
+const Education: FC<EducationProps> = ({ slice }) => {
+  const [selectedType, setSelectedType] = useState<string>('all');
+  const { announceSlice } = useSliceAtlas();
 
-const defaultEducation: Education[] = [
-  {
-    id: '1',
-    institution: 'University of Technology',
-    degree: 'Bachelor of Science',
-    field: 'Computer Science',
-    period: '2018 - 2022',
-    grade: 'First Class Honours',
-    description: 'Focused on software engineering, algorithms, and data structures. Specialized in web development and modern programming paradigms.',
-    achievements: [
-      'Dean\'s List for 3 consecutive years',
-      'Led development team for final year project',
-      'Published research paper on web optimization'
-    ]
-  },
-  {
-    id: '2',
-    institution: 'Tech Institute',
-    degree: 'Diploma',
-    field: 'Web Development',
-    period: '2017 - 2018',
-    grade: 'Distinction',
-    description: 'Intensive program covering modern web technologies, including React, Node.js, and database management.',
-    achievements: [
-      'Best Student Award',
-      'Completed 5 major projects',
-      'Mentored junior students'
-    ]
-  }
-]
+  // Extract education items from Prismic
+  const education = useMemo(() => {
+    if (!slice?.items) return [];
+    
+    return slice.items
+      .filter((item: any) => item.institution_name)
+      .map((item: any) => ({
+        institution_name: sliceHelpers.extractText(item.institution_name),
+        institution_logo: sliceHelpers.extractImage(item.institution_logo),
+        institution_location: sliceHelpers.extractText(item.institution_location),
+        degree_type: sliceHelpers.extractText(item.degree_type),
+        degree_tilte: sliceHelpers.extractText(item.degree_tilte),
+        field_of_study: sliceHelpers.extractText(item.field_of_study),
+        start_date: sliceHelpers.extractText(item.start_date),
+        end_date: sliceHelpers.extractText(item.end_date),
+        is_current: item.is_current === true,
+        graduation_year: sliceHelpers.extractText(item.graduation_year),
+        gpa_score: sliceHelpers.extractText(item.gpa_score),
+        thesis_title: sliceHelpers.extractText(item.thesis_title),
+        thesis_description: sliceHelpers.extractRichText(item.thesis_description),
+        relevant_coursework: sliceHelpers.extractText(item.relevant_coursework),
+        key_achievements: sliceHelpers.extractRichText(item.key_achievements),
+        extracurriculars: sliceHelpers.extractRichText(item.extracurriculars)
+      }))
+      .sort((a, b) => {
+        // Sort by end date (recent first), then by current status
+        if (a.is_current && !b.is_current) return -1;
+        if (!a.is_current && b.is_current) return 1;
+        const dateA = new Date(a.end_date || a.graduation_year || '');
+        const dateB = new Date(b.end_date || b.graduation_year || '');
+        return dateB.getTime() - dateA.getTime();
+      });
+  }, [slice]);
 
-export const EducationSlice: React.FC<EducationSliceProps> = ({
-  title = "Education & Learning",
-  subtitle = "My academic journey and continuous learning path",
-  education = defaultEducation
-}) => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.2,
-        staggerChildren: 0.1
-      }
-    }
+  // Get degree types for filtering
+  const degreeTypes = useMemo(() => {
+    const types = sliceHelpers.extractCategories(education, 'degree_type');
+    return ['all', ...types];
+  }, [education]);
+
+  // Filter education based on selected type
+  const filteredEducation = useMemo(() => {
+    if (selectedType === 'all') return education;
+    return education.filter(edu => edu.degree_type === selectedType);
+  }, [education, selectedType]);
+
+  // Announce slice load for accessibility
+  if (typeof window !== 'undefined' && education.length > 0) {
+    announceSlice(`Education section loaded with ${education.length} qualifications`);
   }
 
-  const itemVariants = {
-    hidden: { y: 30, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut"
-      }
-    }
-  }
+  // Get type color using shared helper
+  const getTypeColor = (type?: string) => {
+    return sliceHelpers.getCategoryColor(type || '', {
+      'Bachelor': 'blue',
+      'Master': 'purple',
+      'PhD': 'red',
+      'Diploma': 'green',
+      'Certificate': 'yellow',
+      'Bootcamp': 'orange',
+      'Course': 'pink'
+    });
+  };
+
+  // Format date range
+  const formatDateRange = (startDate?: string, endDate?: string, isCurrent?: boolean) => {
+    return sliceHelpers.formatDateRange(startDate || '', endDate || '', isCurrent || false, 'en-NZ', { yearOnly: true });
+  };
 
   return (
-    <section id="education" className="section-padding bg-white dark:bg-gray-800">
-      <Container maxWidth="lg">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          <motion.div variants={itemVariants} className="text-center mb-16">
-            <Typography variant="h2" className="gradient-text mb-4">
-              {title}
-            </Typography>
-            <Typography variant="body1" className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">
-              {subtitle}
-            </Typography>
-            <div className="w-20 h-1 bg-gradient-to-r from-blue-600 to-purple-600 mx-auto rounded-full" />
-          </motion.div>
+    <section
+      data-slice-type={slice.slice_type}
+      data-slice-variation={slice.variation}
+    >
+      <SliceContainer
+        title="Educational Journey"
+        subtitle="Academic qualifications and continuous learning achievements"
+        isEmpty={education.length === 0}
+        emptyStateConfig={{
+          title: 'No Education Data',
+          description: 'Education information will appear here once added.'
+        }}
+      >
+        {/* Filter Buttons */}
+        {degreeTypes.length > 2 && (
+          <FilterButtons
+            categories={degreeTypes}
+            activeFilter={selectedType}
+            onFilterChange={setSelectedType}
+          />
+        )}
 
-          <motion.div variants={itemVariants}>
-            <Grid container spacing={4}>
-              {education.map((edu, index) => (
-                <Grid item xs={12} md={6} key={edu.id}>
-                  <motion.div
-                    initial={{ x: index % 2 === 0 ? -50 : 50, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                  >
-                    <Card hover className="h-full">
-                      <CardContent className="p-6">
-                        <div className="flex items-start space-x-4">
-                          <Box className="flex-shrink-0">
-                            <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
-                              <School className="text-blue-600 dark:text-blue-400" />
+        {/* Education Timeline */}
+        <div className="relative">
+          {/* Timeline Line */}
+          <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-cyan-500 via-blue-500 to-transparent" />
+
+          <div className="space-y-12">
+            {filteredEducation.map((edu, index) => (
+              <motion.div
+                key={`edu-${index}`}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                variants={animationPresets.sliceSection.item}
+                className="relative pl-20"
+              >
+                {/* Timeline Node */}
+                <div className="absolute left-5 w-6 h-6 bg-slate-900 border-2 border-cyan-500 rounded-full flex items-center justify-center">
+                  <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
+                </div>
+
+                {/* Education Card */}
+                <div className={`p-6 rounded-xl bg-gradient-to-br ${themeColors.cardBg} ${themeEffects.backdropBlur} ${themeColors.border} border ${themeEffects.transition} hover:${themeColors.borderHover} hover:shadow-lg hover:shadow-cyan-500/10`}>
+                  <div className="flex flex-col lg:flex-row gap-6">
+                    {/* Institution Info */}
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h3 className={`${componentStyles.subheading} mb-1`}>
+                            {edu.degree_tilte || edu.degree_type || 'Degree'}
+                          </h3>
+                          <p className={`${themeColors.primary} text-lg`}>
+                            {edu.field_of_study}
+                          </p>
+                        </div>
+                        
+                        {edu.degree_type && (
+                          <span className={`px-3 py-1 text-sm rounded-full bg-${getTypeColor(edu.degree_type)}-500/20 text-${getTypeColor(edu.degree_type)}-400 border border-${getTypeColor(edu.degree_type)}-500/30`}>
+                            {edu.degree_type}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-2 mb-4">
+                        <div className={`flex items-center gap-2 ${themeColors.secondary}`}>
+                          <FaGraduationCap className="w-4 h-4" />
+                          <span>{edu.institution_name}</span>
+                        </div>
+                        
+                        {edu.institution_location && (
+                          <div className={`flex items-center gap-2 ${themeColors.secondary}`}>
+                            <FaMapMarkerAlt className="w-4 h-4" />
+                            <span>{edu.institution_location}</span>
+                          </div>
+                        )}
+                        
+                        <div className={`flex items-center gap-2 ${themeColors.secondary}`}>
+                          <FaCalendarAlt className="w-4 h-4" />
+                          <span>{formatDateRange(edu.start_date, edu.end_date, edu.is_current)}</span>
+                          {edu.is_current && (
+                            <span className="px-2 py-0.5 text-xs rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
+                              Current
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Academic Details Grid */}
+                      {(edu.gpa_score || edu.thesis_title) && (
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                          {edu.gpa_score && (
+                            <div className="bg-slate-700/30 rounded-lg p-3 text-center">
+                              <div className="text-sm text-slate-400">GPA/Score</div>
+                              <div className="text-lg font-bold text-cyan-400">{edu.gpa_score}</div>
                             </div>
-                          </Box>
-                          
-                          <div className="flex-grow">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Event className="text-gray-500 text-sm" />
-                              <Typography variant="body2" className="text-gray-500 dark:text-gray-400">
-                                {edu.period}
-                              </Typography>
+                          )}
+                          {edu.thesis_title && (
+                            <div className="bg-slate-700/30 rounded-lg p-3 md:col-span-2">
+                              <div className="text-sm text-slate-400 mb-1">Thesis/Project</div>
+                              <div className="text-white font-medium">{edu.thesis_title}</div>
                             </div>
-                            
-                            <Typography variant="h6" className="font-semibold text-gray-900 dark:text-white mb-1">
-                              {edu.degree} in {edu.field}
-                            </Typography>
-                            
-                            <Typography variant="body2" className="text-blue-600 dark:text-blue-400 font-medium mb-2">
-                              {edu.institution}
-                            </Typography>
-                            
-                            {edu.grade && (
-                              <div className="flex items-center gap-2 mb-3">
-                                <Award className="text-yellow-500 text-sm" />
-                                <Typography variant="body2" className="text-yellow-600 dark:text-yellow-400 font-medium">
-                                  {edu.grade}
-                                </Typography>
-                              </div>
-                            )}
-                            
-                            {edu.description && (
-                              <Typography variant="body2" className="text-gray-600 dark:text-gray-400 mb-4">
-                                {edu.description}
-                              </Typography>
-                            )}
-                            
-                            {edu.achievements && edu.achievements.length > 0 && (
-                              <div>
-                                <Typography variant="body2" className="font-medium text-gray-900 dark:text-white mb-2">
-                                  Key Achievements:
-                                </Typography>
-                                <ul className="space-y-1">
-                                  {edu.achievements.map((achievement, achIndex) => (
-                                    <li key={achIndex} className="text-sm text-gray-600 dark:text-gray-400 flex items-start">
-                                      <span className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 mr-2 flex-shrink-0" />
-                                      {achievement}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
+                          )}
+                        </div>
+                      )}
+
+                      {/* Achievements */}
+                      {edu.key_achievements && (
+                        <div className="mb-4">
+                          <div className={`flex items-center gap-2 mb-2 ${themeColors.primary}`}>
+                            <FaTrophy className="w-4 h-4" />
+                            <span className="text-sm font-medium">Key Achievements</span>
+                          </div>
+                          <div className={`${themeColors.secondary} text-sm pl-6`}>
+                            {edu.key_achievements}
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                </Grid>
-              ))}
-            </Grid>
-          </motion.div>
+                      )}
 
-          <motion.div 
-            variants={itemVariants}
-            className="mt-16 text-center"
-          >
-            <div className="inline-flex items-center space-x-8 p-8 glass-effect rounded-2xl">
-              <div className="text-center">
-                <Typography variant="h4" className="font-bold text-blue-600 dark:text-blue-400">
-                  4.0
-                </Typography>
-                <Typography variant="body2" className="text-gray-600 dark:text-gray-400">
-                  GPA
-                </Typography>
-              </div>
-              <div className="w-px h-12 bg-gray-300 dark:bg-gray-600" />
-              <div className="text-center">
-                <Typography variant="h4" className="font-bold text-blue-600 dark:text-blue-400">
-                  15+
-                </Typography>
-                <Typography variant="body2" className="text-gray-600 dark:text-gray-400">
-                  Certifications
-                </Typography>
-              </div>
-              <div className="w-px h-12 bg-gray-300 dark:bg-gray-600" />
-              <div className="text-center">
-                <Typography variant="h4" className="font-bold text-blue-600 dark:text-blue-400">
-                  100+
-                </Typography>
-                <Typography variant="body2" className="text-gray-600 dark:text-gray-400">
-                  Hours Learning
-                </Typography>
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
-      </Container>
+                      {/* Relevant Coursework */}
+                      {edu.relevant_coursework && (
+                        <div className="mb-4">
+                          <div className={`flex items-center gap-2 mb-2 ${themeColors.primary}`}>
+                            <FaBook className="w-4 h-4" />
+                            <span className="text-sm font-medium">Relevant Coursework</span>
+                          </div>
+                          <div className={`${themeColors.secondary} text-sm pl-6`}>
+                            {edu.relevant_coursework}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Extracurriculars */}
+                      {edu.extracurriculars && (
+                        <div>
+                          <div className={`flex items-center gap-2 mb-2 ${themeColors.primary}`}>
+                            <FaAward className="w-4 h-4" />
+                            <span className="text-sm font-medium">Extracurricular Activities</span>
+                          </div>
+                          <div className={`${themeColors.secondary} text-sm pl-6`}>
+                            {edu.extracurriculars}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </SliceContainer>
     </section>
-  )
-}
+  );
+};
 
-export type { EducationSliceProps, Education }
+export default Education;

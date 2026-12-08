@@ -1,12 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // @azmr/db transitively references better-sqlite3 (native); keep it out of the bundle.
+  serverExternalPackages: ["better-sqlite3"],
   images: {
-    domains: ['images.unsplash.com', 'via.placeholder.com'],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "via.placeholder.com" },
+    ],
   },
-  experimental: {
-    optimizePackageImports: ['@mui/material', '@mui/icons-material'],
-  },
+  // Next 16 builds with Turbopack by default. The old webpack `fs: false`
+  // client fallback was removed: no client code imports `fs`.
+  turbopack: {},
 };
 
 export default nextConfig;
