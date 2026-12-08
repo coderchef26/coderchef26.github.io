@@ -456,6 +456,9 @@ a {
 	.os-shell {
 		display: grid;
 		grid-template-rows: var(--statusbar-h) minmax(0, 1fr) var(--dock-h);
+		/* Pin the column: an implicit auto track grows to the widest child and
+		   pushes the whole shell past the viewport on phones. */
+		grid-template-columns: minmax(0, 1fr);
 		height: 100dvh;
 		width: 100%;
 		position: relative;
