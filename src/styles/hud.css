@@ -1417,26 +1417,47 @@
 
 	/* ---- Home v2: gunmetal engraved app grid + operator strip ------- */
 
+	/* Home fits its window: the workspace is exactly as tall as the surface,
+	   the operator strip takes what it needs and the tile grid shares the
+	   rest. Tiny windows fall back to the surface's own scroll. */
+	.ws-tilt.home-fit {
+		height: 100%;
+		grid-template-rows: minmax(0, 1fr) auto;
+	}
+
+	.home-grid-area {
+		display: grid;
+		min-height: 0;
+	}
+
 	.home-grid {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: var(--space-4) var(--space-6);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-rows: minmax(0, 1fr);
+		gap: var(--space-3) var(--space-4);
+		width: 100%;
 		max-width: 66rem;
+		height: 100%;
+		min-height: 15rem;
 		margin-inline: auto;
 	}
 
-	@media (max-width: 40rem) {
+	/* Short, wide windows (landscape phones): two rows instead of three */
+	@media (min-width: 40rem) and (max-height: 36rem) {
 		.home-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--space-3);
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			min-height: 9rem;
 		}
 	}
 
 	.tile-engraved {
 		position: relative;
 		display: grid;
-		grid-template-rows: 1fr auto;
-		aspect-ratio: 5 / 4;
+		grid-template-rows: minmax(0, 1fr) auto;
+		align-self: center;
+		width: 100%;
+		height: 100%;
+		max-height: 13rem;
 		overflow: hidden;
 		border: 3px solid var(--color-metal-stroke);
 		border-radius: var(--radius-panel);
@@ -1456,13 +1477,17 @@
 	.tile-engraved-icon {
 		display: grid;
 		place-items: center;
-		padding: var(--space-3);
+		min-height: 0;
+		padding: var(--space-2);
 		color: var(--color-metal-ink);
 	}
 
 	.tile-engraved-icon svg {
-		width: clamp(48px, 6.5vw, 92px);
-		height: clamp(48px, 6.5vw, 92px);
+		width: clamp(32px, 6.5vw, 92px);
+		height: auto;
+		aspect-ratio: 1;
+		max-width: 100%;
+		max-height: 100%;
 		fill: hsl(215 6% 78% / 0.16);
 		stroke-width: 1.5;
 		filter: drop-shadow(0 2px 0 hsl(0 0% 0% / 0.8));
@@ -1481,6 +1506,18 @@
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--color-metal-ink);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* Phones: three tiles across leaves ~110px each, so tighten the label */
+	@media (max-width: 40rem) {
+		.tile-engraved-label {
+			padding: var(--space-1) var(--space-2);
+			font-size: var(--text-xs);
+			letter-spacing: 0.06em;
+		}
 	}
 
 	.tile-engraved:hover,
@@ -1534,6 +1571,18 @@
 		.home-strip-cell + .home-strip-cell {
 			padding-left: 0;
 			border-left: 0;
+		}
+
+		/* Compact: operator on its own line, mission and build side by side */
+		.home-strip {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--space-2) var(--space-3);
+			padding: var(--space-2) var(--space-3);
+		}
+
+		.home-strip-cell:first-child {
+			grid-column: 1 / -1;
 		}
 	}
 

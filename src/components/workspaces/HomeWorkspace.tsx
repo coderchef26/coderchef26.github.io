@@ -22,8 +22,8 @@ export async function HomeWorkspace() {
 	const displayRole = profile.role;
 
 	return (
-		<Workspace>
-			<Rise>
+		<Workspace className="home-fit">
+			<Rise className="home-grid-area">
 				<nav aria-label="Workspaces" className="home-grid">
 					{GRID_ITEMS.map(({ href, label, icon: Icon }) => (
 						<Tile
