@@ -156,14 +156,16 @@ export async function getExperience(): Promise<ExperienceEntry[]> {
 const STATIC_PROFILE: Profile = {
 	name: "Alshafaraz Gazi",
 	role: "Full-Stack Developer & System Architect",
-	location: "New Zealand",
+	location: "Auckland, New Zealand",
 	availability: true,
+	email: "alshafaraz.gazi@gmail.com",
 	// Written strictly from what this repo already asserts: the career
 	// log in `src/lib/data/career.ts` (2013 → present) and the stack in
 	// `src/lib/data/skills.ts`. No claims beyond those two sources.
 	bio: "Full-stack engineer working across TypeScript/React on the front and C#/.NET and PHP on the back, with SQL and Python for the data side. Twelve years of delivery since 2013 — logistics, tertiary education, hospitality software, insurance and agritech — most of it spent on systems that other people's work depends on being correct.",
 	social: {
 		github: "https://github.com/coderchef26",
+		linkedin: "https://www.linkedin.com/in/gazi-ah/",
 	},
 };
 
@@ -180,10 +182,11 @@ export async function getProfile(): Promise<Profile> {
 				role: r.role as string,
 				location: str(r.location) ?? STATIC_PROFILE.location,
 				availability: Boolean(r.availability),
+				email: str(r.email) ?? STATIC_PROFILE.email,
 				bio: str(r.bio),
 				social: {
-					github: str(r.github),
-					linkedin: str(r.linkedin),
+					github: str(r.github) ?? STATIC_PROFILE.social?.github,
+					linkedin: str(r.linkedin) ?? STATIC_PROFILE.social?.linkedin,
 					twitter: str(r.twitter),
 				},
 			};

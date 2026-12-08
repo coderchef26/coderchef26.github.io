@@ -4,7 +4,7 @@ import { ContactWorkspace } from "@/components/workspaces/ContactWorkspace";
 export const metadata: Metadata = {
 	title: "Contact — Comms Channel | Alshafaraz Gazi",
 	description:
-		"Open a channel to Alshafaraz Gazi — full-stack engineer and system architect based in New Zealand.",
+		"Contact details for Alshafaraz Gazi — full-stack engineer and system architect based in Auckland, New Zealand.",
 };
 
 /** ISR: content comes from Supabase via the provider; refresh every 5 min. */
