@@ -17,7 +17,7 @@
 	"dependencies": {
 		"@azmr/db-supabase": "^0.2.0",
 		"@gsap/react": "^2.1.2",
-		"@hookform/resolvers": "^5.4.0",
+		"@hookform/resolvers": "^7.0.12",
 		"@mui/icons-material": "^9.1.0",
 		"@mui/system": "^9.1.0",
 		"@prismicio/client": "^7.21.8",
