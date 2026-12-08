@@ -166,6 +166,7 @@ const STATIC_PROFILE: Profile = {
 	social: {
 		github: "https://github.com/coderchef26",
 		linkedin: "https://www.linkedin.com/in/gazi-ah/",
+		instagram: "https://www.instagram.com/coderchef26/",
 	},
 };
 
@@ -187,6 +188,7 @@ export async function getProfile(): Promise<Profile> {
 				social: {
 					github: str(r.github) ?? STATIC_PROFILE.social?.github,
 					linkedin: str(r.linkedin) ?? STATIC_PROFILE.social?.linkedin,
+					instagram: str(r.instagram) ?? STATIC_PROFILE.social?.instagram,
 					twitter: str(r.twitter),
 				},
 			};

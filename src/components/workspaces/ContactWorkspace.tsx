@@ -38,6 +38,16 @@ export async function ContactWorkspace() {
 					external: true as const,
 				}
 			: null,
+		profile.social?.instagram
+			? {
+					label: "Instagram",
+					value: profile.social.instagram
+						.replace(/^https?:\/\/(www\.)?/, "")
+						.replace(/\/$/, ""),
+					href: profile.social.instagram,
+					external: true as const,
+				}
+			: null,
 	].filter((c): c is Channel => c !== null);
 
 	return (
