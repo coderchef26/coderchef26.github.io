@@ -83,6 +83,50 @@
 		color: var(--color-accent);
 	}
 
+	/* ---- Contact details: one tappable row per channel ---- */
+	.contact-list {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	.contact-row {
+		display: grid;
+		gap: 2px;
+		min-height: 44px;
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--color-stroke);
+		border-radius: calc(var(--radius-panel) * 0.6);
+		background: var(--color-panel-well);
+		transition:
+			border-color var(--dur-tap) var(--ease-hud),
+			background var(--dur-tap) var(--ease-hud);
+	}
+
+	.contact-row:hover,
+	.contact-row:focus-visible {
+		border-color: var(--color-stroke-bright);
+	}
+
+	.contact-row:focus-visible {
+		outline: 2px solid var(--color-accent-hot);
+		outline-offset: 2px;
+	}
+
+	.contact-label {
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-eyebrow);
+		text-transform: uppercase;
+		color: var(--color-text-dim);
+	}
+
+	.contact-value {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--color-accent);
+		overflow-wrap: anywhere;
+	}
+
 	/* ---- Status table (radar console key/value columns) ---- */
 	.hud-status-table {
 		width: 100%;
