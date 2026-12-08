@@ -1448,6 +1448,22 @@
 			grid-template-columns: repeat(5, minmax(0, 1fr));
 			min-height: 9rem;
 		}
+
+		/* One slim row so the strip never covers the tiles */
+		.home-strip {
+			flex-wrap: nowrap;
+			gap: var(--space-3);
+			padding: var(--space-2) var(--space-3);
+		}
+
+		.home-strip-cell + .home-strip-cell {
+			padding-left: var(--space-3);
+		}
+
+		.home-strip-sub,
+		.home-strip-key {
+			display: none;
+		}
 	}
 
 	.tile-engraved {
