@@ -1520,6 +1520,18 @@
 		}
 	}
 
+	/* Landscape phones: short tiles, so give the icon the room */
+	@media (min-width: 40rem) and (max-height: 36rem) {
+		.tile-engraved-label {
+			padding: 2px var(--space-2);
+			font-size: var(--text-xs);
+		}
+
+		.tile-engraved-icon {
+			padding: 2px;
+		}
+	}
+
 	.tile-engraved:hover,
 	.tile-engraved:focus-visible {
 		border-color: var(--color-metal-stroke-hot);
