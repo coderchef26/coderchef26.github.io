@@ -15,7 +15,7 @@
   </a>
 </p>
 
-A modern, responsive portfolio website showcasing my projects, skills, and professional experience. Built with Next.js 15, TypeScript, Tailwind CSS, and Material-UI — deployed on Vercel.
+A modern, responsive portfolio website showcasing my projects, skills, and professional experience. Built with Next.js 16, React 19, TypeScript and Tailwind CSS, with a Supabase-backed blog — deployed on Vercel at [coderchef26.dev](https://coderchef26.dev).
 
 ---
 
@@ -24,7 +24,7 @@ A modern, responsive portfolio website showcasing my projects, skills, and profe
 - **Dark / Light Mode** — toggle between themes
 - **Animated UI** — smooth transitions via Framer Motion
 - **Projects Showcase** — featured carousel + filterable grid
-- **Contact Form** — validated form powered by Formspree
+- **Blog and Subscriptions** — posts and email notifications backed by Supabase and Resend
 - **Responsive** — mobile-first across all screen sizes
 - **SEO Optimised** — meta tags and Open Graph support
 
@@ -33,10 +33,9 @@ A modern, responsive portfolio website showcasing my projects, skills, and profe
 ### :hammer_and_wrench: Built With
 
 <div align="center">
-  <img src="https://github.com/devicons/devicon/blob/master/icons/nextjs/nextjs-original.svg" title="Next.js 15" alt="Next.js" width="40" height="40"/>&nbsp;&nbsp;
+  <img src="https://github.com/devicons/devicon/blob/master/icons/nextjs/nextjs-original.svg" title="Next.js 16" alt="Next.js" width="40" height="40"/>&nbsp;&nbsp;
   <img src="https://github.com/devicons/devicon/blob/master/icons/typescript/typescript-original.svg" title="TypeScript" alt="TypeScript" width="40" height="40"/>&nbsp;&nbsp;
   <img src="https://github.com/devicons/devicon/blob/master/icons/tailwindcss/tailwindcss-original.svg" title="Tailwind CSS" alt="Tailwind CSS" width="40" height="40"/>&nbsp;&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/materialui/materialui-original.svg" title="MUI" alt="MUI" width="40" height="40"/>&nbsp;&nbsp;
   <img src="https://github.com/devicons/devicon/blob/master/icons/react/react-original.svg" title="React" alt="React" width="40" height="40"/>&nbsp;&nbsp;
   <img src="https://assets.vercel.com/image/upload/front/favicon/vercel/57x57.png" title="Vercel" alt="Vercel" width="40" height="40"/>
 </div>
