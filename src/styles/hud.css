@@ -100,7 +100,7 @@
 		color: var(--color-text);
 		padding: 2px 0 2px var(--space-2);
 		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 
 	/* ---- Striped progress (Commandeering strip) ---- */
