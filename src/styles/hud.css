@@ -68,6 +68,16 @@
 		line-height: 1.9;
 	}
 
+	/* Phones: log rows wrap instead of clipping behind a sideways scrollbar */
+	@media (max-width: 40rem) {
+		.hud-well-row {
+			flex-wrap: wrap;
+			gap: 0 var(--space-3);
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+
 	.hud-well-row > b {
 		font-weight: 500;
 		color: var(--color-accent);
@@ -1539,6 +1549,11 @@
 		.sf {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas: "stage" "dial" "caption";
+		}
+
+		/* The active card scales up past the stage; keep it clear of the title */
+		.sf-stage {
+			margin-top: var(--space-6);
 		}
 	}
 
