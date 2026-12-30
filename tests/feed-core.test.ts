@@ -17,7 +17,7 @@ import {
 } from "../src/lib/github/feed-core.ts";
 
 function repo(
-	over: Partial<GhRepo> & { name: string; owner?: string },
+	over: Omit<Partial<GhRepo>, "owner"> & { name: string; owner?: string },
 ): GhRepo {
 	const { owner = "example-user", ...rest } = over;
 	return {
