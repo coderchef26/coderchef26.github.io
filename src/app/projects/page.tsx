@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { DisplayTitle } from "@/components/hud";
+import { DisplayTitle, Panel } from "@/components/hud";
 import { Rise, Workspace } from "@/components/motion/Workspace";
+import { EmptyStore } from "@/components/workspaces/EmptyStore";
 import { ProjectQueue } from "@/components/workspaces/ProjectQueue";
 import { getProjects } from "@/lib/content/provider";
 
@@ -22,7 +23,16 @@ export default async function ProjectsPage() {
 				<DisplayTitle eyebrow="Mission Archive">Projects</DisplayTitle>
 			</Rise>
 			<Rise>
-				<ProjectQueue projects={projects} />
+				{projects.length > 0 ? (
+					<ProjectQueue projects={projects} />
+				) : (
+					<Panel eyebrow="Queue" title="Missions">
+						<EmptyStore
+							store="projects/"
+							note={["projects are not generated", "verified entries only"]}
+						/>
+					</Panel>
+				)}
 			</Rise>
 		</Workspace>
 	);
