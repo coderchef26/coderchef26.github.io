@@ -9,6 +9,7 @@ import {
 import { ViewTransitionLink } from "@/components/motion/ViewTransitionLink";
 import { Rise, Workspace } from "@/components/motion/Workspace";
 import type { Project, StatusRow } from "@/lib/content/types";
+import { signalRows } from "@/lib/github/stats-format";
 import { BuildReadout } from "./BuildReadout";
 
 /**
@@ -70,6 +71,14 @@ export function ProjectDossier({
 	if (project.href) {
 		telemetry.push({ label: "Uplink", values: [hostOf(project.href)] });
 	}
+
+	// Language share by bytes, top five, from GitHub's languages endpoint.
+	const languages = project.stats?.languages ?? [];
+	const totalBytes = languages.reduce((sum, l) => sum + l.bytes, 0);
+	const languageRows: StatusRow[] = languages.slice(0, 5).map((l) => ({
+		label: l.name,
+		values: [`${Math.max(1, Math.round((l.bytes / totalBytes) * 100))}%`],
+	}));
 
 	return (
 		<Workspace>
@@ -148,6 +157,28 @@ export function ProjectDossier({
 							) : null}
 						</Panel>
 					</Rise>
+
+					{project.stats ? (
+						<Rise>
+							<Panel eyebrow="Signals" title="Rating">
+								<StatusTable
+									caption="GitHub / npm"
+									rows={signalRows(project.stats)}
+								/>
+								{languageRows.length > 0 ? (
+									<StatusTable
+										className="mt-[var(--space-3)]"
+										caption="Languages"
+										rows={languageRows}
+									/>
+								) : null}
+								<p className="hud-meter-note mt-[var(--space-3)]">
+									Live from GitHub and npm, refreshed hourly. No hand-set
+									scores.
+								</p>
+							</Panel>
+						</Rise>
+					) : null}
 
 					<Rise>
 						<nav aria-label="Adjacent missions" className="dossier-adjacent">

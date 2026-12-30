@@ -6,7 +6,7 @@ import {
 	type DeployState,
 	type DeployStatus,
 	fetchDeployStatus,
-} from "@/lib/github";
+} from "@/lib/github/status";
 
 /** Readout dot colour per build state — all from tokens.css. */
 const DOT_CLASS: Record<DeployState, string> = {

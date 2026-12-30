@@ -46,6 +46,34 @@ export interface Project {
 	 * Omit for private or non-GitHub work — the UI degrades silently.
 	 */
 	repo?: Repo;
+	/** Live GitHub/npm signals. Absent for hand-written, non-GitHub projects. */
+	stats?: ProjectStats;
+}
+
+/** Default-branch CI state, from check runs and commit statuses. */
+export type BuildState = "passing" | "failing" | "pending" | "unknown";
+
+/**
+ * A project's "rating": separate, real signals rather than one invented
+ * score. Optional fields are omitted when GitHub/npm didn't answer.
+ */
+export interface ProjectStats {
+	stars: number;
+	forks: number;
+	/** ISO timestamp of the last push to any branch. */
+	pushedAt: string;
+	/** Commits on the default branch in the last 90 days. */
+	commits90d?: number;
+	/** True when the count hit the page cap — render as "100+". */
+	commits90dCapped?: boolean;
+	build: BuildState;
+	/** Latest release tag, or latest git tag when there are no releases. */
+	release?: string;
+	/** Summed last-week npm downloads of packages published from the repo. */
+	npmWeekly?: number;
+	npmPackages?: number;
+	/** Languages by bytes, largest first. */
+	languages: { name: string; bytes: number }[];
 }
 
 // ---------------------------------------------------------------------------

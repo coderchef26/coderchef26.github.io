@@ -67,7 +67,7 @@ export async function unsubscribe(token: string): Promise<boolean> {
 
 /**
  * Emails every active subscriber about a newly published post via the
- * Resend HTTP API directly (no SDK — matches `src/lib/github.ts`'s
+ * Resend HTTP API directly (no SDK — matches `src/lib/github/status.ts`'s
  * plain-fetch convention). Requires SUPABASE_SERVICE_ROLE_KEY (to read the
  * subscriber list, which RLS otherwise denies to everyone) and
  * RESEND_API_KEY + RESEND_FROM. Missing config is logged and treated as
