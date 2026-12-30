@@ -14,7 +14,6 @@
 		"next-env.d.ts",
 		"prismicio-types.d.ts",
 		"src/lib/content/**/*.ts",
-		"src/lib/data/**/*.ts",
 		"src/lib/nav.ts",
 		"src/lib/toast.ts",
 		"src/lib/github.ts",

@@ -52,7 +52,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-	title: "Alshafaraz Gazi — Full-Stack Developer & System Architect",
+	title: "Alshafaraz Gazi — Full-Stack Developer",
 	description:
 		"Portfolio of Alshafaraz Gazi: a futuristic command-center portfolio. React, Next.js, TypeScript, C#, and modern web engineering.",
 	keywords: [

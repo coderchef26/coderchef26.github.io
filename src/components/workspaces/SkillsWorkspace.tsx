@@ -7,6 +7,7 @@ import {
 import { Rise, Workspace } from "@/components/motion/Workspace";
 import { getSkillDomains, getSkills } from "@/lib/content/provider";
 import type { Skill, SkillDomain } from "@/lib/content/types";
+import { EmptyStore } from "./EmptyStore";
 import { SkillsConsole } from "./SkillsConsole";
 
 /**
@@ -31,6 +32,7 @@ export async function SkillsWorkspace() {
 	const rollup = summarise(domains, skills);
 	const domainName = new Map(domains.map((d) => [d.id, d.label]));
 	const depth = skills.reduce((max, s) => Math.max(max, s.years), 0);
+	const hasRecords = domains.length > 0 && skills.length > 0;
 
 	return (
 		<Workspace>
@@ -40,39 +42,57 @@ export async function SkillsWorkspace() {
 				</DisplayTitle>
 			</Rise>
 
-			<Rise>
-				<SkillsConsole domains={domains} skills={skills} />
-			</Rise>
+			{hasRecords ? (
+				<Rise>
+					<SkillsConsole domains={domains} skills={skills} />
+				</Rise>
+			) : null}
 
 			<div className="grid gap-[var(--space-4)] lg:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
 				<Rise>
 					<Panel eyebrow="Stack Index" title="Terminal">
-						<TerminalWell
-							heading="// capability stream — proficiency / years in service"
-							animated
-							rows={skills.map((s) => ({
-								head: String(s.level).padStart(3, "0"),
-								cells: [
-									s.name,
-									domainName.get(s.domain) ?? s.domain,
-									`${s.years}y`,
-								],
-							}))}
-						/>
+						{hasRecords ? (
+							<TerminalWell
+								heading="// capability stream — proficiency / years in service"
+								animated
+								rows={skills.map((s) => ({
+									head: String(s.level).padStart(3, "0"),
+									cells: [
+										s.name,
+										domainName.get(s.domain) ?? s.domain,
+										`${s.years}y`,
+									],
+								}))}
+							/>
+						) : (
+							<EmptyStore
+								store="skills/"
+								note={["levels are not self-rated", "evidence-backed only"]}
+							/>
+						)}
 					</Panel>
 				</Rise>
 				<Rise>
 					<Panel eyebrow="Readout">
-						<StatusTable
-							caption="Domain index"
-							rows={rollup.map(({ domain, members }) => ({
-								label: domain.label,
-								values: [`${members.length} skills`, `${domain.level}%`],
-							}))}
-						/>
-						<p className="hud-meter-note mt-[var(--space-2)]">
-							Deepest single capability: {depth} years in service.
-						</p>
+						{hasRecords ? (
+							<>
+								<StatusTable
+									caption="Domain index"
+									rows={rollup.map(({ domain, members }) => ({
+										label: domain.label,
+										values: [`${members.length} skills`, `${domain.level}%`],
+									}))}
+								/>
+								<p className="hud-meter-note mt-[var(--space-2)]">
+									Deepest single capability: {depth} years in service.
+								</p>
+							</>
+						) : (
+							<p className="hud-meter-note">
+								Capability ratings will be derived from shipped work, not
+								entered by hand.
+							</p>
+						)}
 					</Panel>
 				</Rise>
 			</div>

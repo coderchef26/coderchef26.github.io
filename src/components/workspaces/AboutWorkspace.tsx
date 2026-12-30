@@ -70,8 +70,9 @@ export async function AboutWorkspace() {
 							<p className="hud-prose">{profile.role}</p>
 							{profile.bio ? <p className="hud-prose">{profile.bio}</p> : null}
 							<p className="hud-prose">
-								Current posting:{" "}
-								{current ? `${current.org} — ${current.role}` : "unlisted"}.
+								{current
+									? `Current posting: ${current.org} — ${current.role}. `
+									: null}
 								Based in {profile.location}.{" "}
 								{profile.availability
 									? "Open to new work."
@@ -80,42 +81,48 @@ export async function AboutWorkspace() {
 						</Panel>
 					</Rise>
 
-					<Rise>
-						<Panel eyebrow="Service Record" title="Terminal">
-							<TerminalWell
-								heading="// posting history — newest first"
-								animated
-								rows={experience.map((e) => ({
-									head: e.year,
-									cells: [e.org, e.role, e.state],
-								}))}
-							/>
-						</Panel>
-					</Rise>
+					{experience.length > 0 ? (
+						<Rise>
+							<Panel eyebrow="Service Record" title="Terminal">
+								<TerminalWell
+									heading="// posting history — newest first"
+									animated
+									rows={experience.map((e) => ({
+										head: e.year,
+										cells: [e.org, e.role, e.state],
+									}))}
+								/>
+							</Panel>
+						</Rise>
+					) : null}
 
-					<Rise>
-						<Panel eyebrow="Toolchain">
-							<p className="hud-prose">
-								Technologies carried across the{" "}
-								<a className="hud-link" href="/projects">
-									project queue
-								</a>
-								:
-							</p>
-							<TerminalWell
-								className="mt-[var(--space-3)]"
-								rows={[{ head: "STACK", cells: stack }]}
-							/>
-						</Panel>
-					</Rise>
+					{stack.length > 0 ? (
+						<Rise>
+							<Panel eyebrow="Toolchain">
+								<p className="hud-prose">
+									Technologies carried across the{" "}
+									<a className="hud-link" href="/projects">
+										project queue
+									</a>
+									:
+								</p>
+								<TerminalWell
+									className="mt-[var(--space-3)]"
+									rows={[{ head: "STACK", cells: stack }]}
+								/>
+							</Panel>
+						</Rise>
+					) : null}
 				</div>
 
 				<div className="grid content-start gap-[var(--space-4)]">
-					<Rise>
-						<Panel eyebrow="Readout">
-							<StatusTable caption="System status" rows={status} />
-						</Panel>
-					</Rise>
+					{status.length > 0 ? (
+						<Rise>
+							<Panel eyebrow="Readout">
+								<StatusTable caption="System status" rows={status} />
+							</Panel>
+						</Rise>
+					) : null}
 
 					<Rise>
 						<Panel eyebrow="Dossier Index">

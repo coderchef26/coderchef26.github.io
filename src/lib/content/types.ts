@@ -2,8 +2,8 @@
  * CMS-agnostic content interfaces (plan §CMS decision / Payload migration).
  *
  * These are the shapes that ALL workspaces consume — regardless of
- * whether the data comes from the static mocks in `src/lib/data`,
- * Payload 3.x, or any future adapter.
+ * whether the data comes from Supabase (`@azmr/db-supabase`),
+ * or any future adapter.
  *
  * Convention: every type has an `id` (slug or UUID) and a `slug`
  * suitable for use in URL paths.
@@ -130,7 +130,7 @@ export type CredentialKind = "degree" | "diploma" | "certificate" | "course";
  * substantial course. `endYear` omitted means "in progress".
  *
  * NOTE: these are public claims about your credentials. The static
- * backing file ships EMPTY on purpose — see `src/lib/data/education.ts`.
+ * records live only in the `education` table; there is no static set.
  */
 export interface EducationRecord {
 	id: string;
