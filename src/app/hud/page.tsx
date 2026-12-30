@@ -38,21 +38,13 @@ export default function HudDemoPage() {
 					<TerminalWell
 						heading="// experience stream — established connections"
 						rows={[
+							// Fictional fixtures — this is a component demo, not a CV.
+							{ head: "2025", cells: ["Example Co", "engineer", "ACTIVE"] },
 							{
-								head: "2023",
-								cells: ["CRV", "senior-engineer", "ESTABLISHED"],
+								head: "2022",
+								cells: ["Sample Ltd", "developer", "ESTABLISHED"],
 							},
-							{
-								head: "2023",
-								cells: ["Bupa", "analyst-programmer", "ESTABLISHED"],
-							},
-							{
-								head: "2021",
-								cells: ["GuestTraction", "full-stack", "ESTABLISHED"],
-							},
-							{ head: "2017", cells: ["FDB", "developer", "ESTABLISHED"] },
-							{ head: "2014", cells: ["USP", "developer", "ESTABLISHED"] },
-							{ head: "2013", cells: ["DHL", "analyst", "SYN_SENT"] },
+							{ head: "2019", cells: ["Demo Org", "analyst", "SYN_SENT"] },
 						]}
 					/>
 				</Panel>
@@ -63,11 +55,9 @@ export default function HudDemoPage() {
 						<StatusTable
 							className="mt-[var(--space-3)]"
 							rows={[
-								{ label: "TypeScript", values: ["ON", "L5"] },
-								{ label: "React/Next", values: ["ON", "L5"] },
-								{ label: "C#/.NET", values: ["ON", "L4"] },
-								{ label: "Python/SQL", values: ["ON", "L4"] },
-								{ label: "Availability", values: ["---", "YES"] },
+								{ label: "Module A", values: ["ON", "L5"] },
+								{ label: "Module B", values: ["ON", "L4"] },
+								{ label: "Module C", values: ["---", "L2"] },
 							]}
 						/>
 					</Panel>

@@ -6,6 +6,7 @@ import {
 	TerminalWell,
 } from "@/components/hud";
 import { Rise, Workspace } from "@/components/motion/Workspace";
+import { EmptyStore } from "@/components/workspaces/EmptyStore";
 import { ResumeTrigger } from "@/components/workspaces/ResumeTrigger";
 import { getExperience, getSystemStatus } from "@/lib/content/provider";
 
@@ -21,6 +22,7 @@ export async function ExperienceTerminal() {
 		getExperience(),
 		getSystemStatus(),
 	]);
+	const hasRecords = experience.length > 0;
 
 	return (
 		<Workspace>
@@ -35,15 +37,22 @@ export async function ExperienceTerminal() {
 
 			<div className="grid gap-[var(--space-4)] lg:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
 				<Rise>
-					<Panel eyebrow="Connection Log" title="Terminal" marked>
-						<TerminalWell
-							heading="// experience stream — all connections verified"
-							animated
-							rows={experience.map((e) => ({
-								head: e.year,
-								cells: [e.org, e.role, e.state],
-							}))}
-						/>
+					<Panel eyebrow="Connection Log" title="Terminal" marked={hasRecords}>
+						{hasRecords ? (
+							<TerminalWell
+								heading="// experience stream — all connections verified"
+								animated
+								rows={experience.map((e) => ({
+									head: e.year,
+									cells: [e.org, e.role, e.state],
+								}))}
+							/>
+						) : (
+							<EmptyStore
+								store="experience/"
+								note={["history is not generated", "verified entries only"]}
+							/>
+						)}
 					</Panel>
 				</Rise>
 
@@ -53,11 +62,13 @@ export async function ExperienceTerminal() {
 							<RadarWidget label="Radar console" activeSquares={3} />
 						</Panel>
 					</Rise>
-					<Rise>
-						<Panel eyebrow="Readout">
-							<StatusTable rows={systemStatus} />
-						</Panel>
-					</Rise>
+					{systemStatus.length > 0 ? (
+						<Rise>
+							<Panel eyebrow="Readout">
+								<StatusTable rows={systemStatus} />
+							</Panel>
+						</Rise>
+					) : null}
 				</div>
 			</div>
 		</Workspace>

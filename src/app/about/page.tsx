@@ -4,7 +4,7 @@ import { AboutWorkspace } from "@/components/workspaces/AboutWorkspace";
 export const metadata: Metadata = {
 	title: "About — Personnel File | Alshafaraz Gazi",
 	description:
-		"Profile, service record and capability summary for Alshafaraz Gazi — full-stack engineer and system architect.",
+		"Profile, service record and capability summary for Alshafaraz Gazi — full-stack developer.",
 };
 
 /** ISR: content comes from Supabase via the provider; refresh every 5 min. */

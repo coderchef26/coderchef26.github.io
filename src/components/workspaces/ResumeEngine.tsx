@@ -31,7 +31,8 @@ function bumpVersion(label?: string): string {
 /**
  * Resume — mock generator workspace (plan §7 phase 5, backlog item 3).
  * Client-side stage flow only: SCANNING → MATCHING → BUILDING → EXPORTING.
- * No real PDF/DOCX output yet — the "export" is a toast + version bump.
+ * No real PDF/DOCX output yet — a run is labelled as a preview and the
+ * vault stays empty until export is connected.
  *
  * Data is injected by `app/resume/page.tsx` from the content provider,
  * so this client island never imports `@/lib/data` (CMS seam).
@@ -96,10 +97,13 @@ export function ResumeEngine({
 					setReady(true);
 					setLog((prev) => [
 						...prev,
-						{ head: "//", cells: [`vault updated — ${nextVersion} ready`] },
+						{
+							head: "//",
+							cells: ["preview complete — export not connected yet"],
+						},
 					]);
 					addToast({
-						message: `Resume vault updated to ${nextVersion}`,
+						message: "Preview run complete — no file was produced",
 						context: "Resume Engine",
 						level: "ok",
 					});
@@ -150,14 +154,14 @@ export function ResumeEngine({
 						}
 					>
 						<ProgressStrip
-							title={ready ? "Ready" : (currentStage?.title ?? "Idle")}
+							title={ready ? "Preview done" : (currentStage?.title ?? "Idle")}
 							subtitle={
 								ready
-									? "Latest export available in the vault"
+									? "Preview only — the export step is not connected yet"
 									: (currentStage?.subtitle ?? "Awaiting a target role to scan")
 							}
 							progress={running || ready ? overall : 0}
-							version={ready ? nextVersion : `${nextVersion}-draft`}
+							version={`${nextVersion}-preview`}
 						/>
 						<TerminalWell
 							className="mt-[var(--space-3)]"
@@ -169,14 +173,23 @@ export function ResumeEngine({
 				</Rise>
 
 				<div className="grid content-start gap-[var(--space-4)]">
-					<Rise>
-						<Panel eyebrow="Readout">
-							<StatusTable rows={status} />
-						</Panel>
-					</Rise>
+					{status.length > 0 ? (
+						<Rise>
+							<Panel eyebrow="Readout">
+								<StatusTable rows={status} />
+							</Panel>
+						</Rise>
+					) : null}
 					<Rise>
 						<Panel eyebrow="Vault" title="Versions">
-							<StatusTable rows={vault} />
+							{vault.length > 0 ? (
+								<StatusTable rows={vault} />
+							) : (
+								<p className="hud-meter-note">
+									No versions published yet. The vault fills once the export
+									step is connected.
+								</p>
+							)}
 						</Panel>
 					</Rise>
 				</div>

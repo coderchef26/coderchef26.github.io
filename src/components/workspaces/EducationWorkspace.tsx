@@ -4,9 +4,9 @@ import {
 	type LedgerRecord,
 	Panel,
 	StatusTable,
-	TerminalWell,
 } from "@/components/hud";
 import { Rise, Workspace } from "@/components/motion/Workspace";
+import { EmptyStore } from "@/components/workspaces/EmptyStore";
 import { getEducation } from "@/lib/content/provider";
 import type { EducationRecord } from "@/lib/content/types";
 
@@ -80,22 +80,11 @@ export async function EducationWorkspace() {
 							{hasRecords ? (
 								<Ledger records={records.map(toLedgerRecord)} />
 							) : (
-								<TerminalWell
-									heading="// education/ — record store"
-									animated
-									rows={[
-										{ head: "SCAN", cells: ["record store", "0 entries"] },
-										{
-											head: "STAT",
-											cells: ["awaiting input", "NO RECORDS ON FILE"],
-										},
-										{
-											head: "NOTE",
-											cells: [
-												"credentials are not generated",
-												"src/lib/data/education.ts",
-											],
-										},
+								<EmptyStore
+									store="education/"
+									note={[
+										"credentials are not generated",
+										"verified entries only",
 									]}
 								/>
 							)}
@@ -149,9 +138,8 @@ export async function EducationWorkspace() {
 								/>
 							) : (
 								<p className="hud-meter-note mt-[var(--space-3)]">
-									Store is empty. Populate{" "}
-									<code>src/lib/data/education.ts</code> and this panel fills
-									itself — no component changes needed.
+									Store is empty. Verified records added to the education table
+									appear here automatically.
 								</p>
 							)}
 						</Panel>

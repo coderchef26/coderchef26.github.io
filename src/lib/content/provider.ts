@@ -4,27 +4,21 @@
  * LIVE:     Supabase (read-only, anon key, public-read RLS) via
  *           `@azmr/db-supabase`. Configure with SUPABASE_URL and
  *           SUPABASE_ANON_KEY (server-only, no NEXT_PUBLIC_ prefix).
- * FALLBACK: the static data in `src/lib/data`. Used when the env vars are
- *           unset OR any query fails, so the site never goes dark.
+ * FALLBACK: logic, not data. When the env vars are unset OR a query fails,
+ *           list accessors return [] and every workspace renders its
+ *           designed "no records on file" state. There is deliberately no
+ *           static content set: nothing about the owner's work is written
+ *           into the code, so nothing invented can leak onto the site.
+ *           The only constants are the identity fields in IDENTITY below.
  *
- * RULE: no component under `src/components/workspaces` or route under
- * `src/app` may import from `@/lib/data` directly — everything goes
- * through this module. Only import this module from server components.
+ * RULE: workspaces and routes read content only through this module.
+ * Only import this module from server components.
  *
  * See docs/AZMARA_DB_MIGRATION.md.
  */
 
 import { SupabaseAdapter } from "@azmr/db-supabase";
 import { createClient } from "@supabase/supabase-js";
-import { CAREER_LOG as RAW_CAREER, SYSTEM_STATUS } from "@/lib/data/career";
-import { EDUCATION } from "@/lib/data/education";
-import { PROJECTS as RAW_PROJECTS } from "@/lib/data/projects";
-import {
-	RESUME_STAGES,
-	RESUME_STATUS,
-	RESUME_VERSIONS,
-} from "@/lib/data/resume";
-import { SKILL_DOMAINS, SKILLS } from "@/lib/data/skills";
 import type {
 	EducationRecord,
 	ExperienceEntry,
@@ -45,12 +39,12 @@ import type {
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_ANON_KEY;
 
-/** null when unconfigured → every accessor serves static content. */
+/** null when unconfigured → every list accessor serves an empty list. */
 const db = url && key ? new SupabaseAdapter(createClient(url, key)) : null;
 
 type Row = Record<string, unknown>;
 
-/** Try the backend; on ANY failure log and serve the static fallback. */
+/** Try the backend; on ANY failure log and serve the fallback value. */
 async function withFallback<T>(
 	label: string,
 	live: (db: SupabaseAdapter) => Promise<T>,
@@ -60,10 +54,13 @@ async function withFallback<T>(
 	try {
 		return await live(db);
 	} catch (error) {
-		console.error(`[content] ${label} fell back to static data`, error);
+		console.error(`[content] ${label} failed; serving fallback`, error);
 		return fallback();
 	}
 }
+
+/** List fallback: no records rather than invented ones. */
+const none = (): never[] => [];
 
 const bySort = (a: Row, b: Row) =>
 	Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0);
@@ -74,21 +71,6 @@ const str = (v: unknown): string | undefined =>
 // ---------------------------------------------------------------------------
 // Projects
 // ---------------------------------------------------------------------------
-
-/** Map static project data to the CMS-agnostic Project shape. */
-function toStaticProject(p: (typeof RAW_PROJECTS)[number]): Project {
-	return {
-		id: p.id,
-		slug: p.id,
-		name: p.name,
-		caption: p.caption,
-		year: p.year,
-		stack: p.stack,
-		highlights: p.highlights,
-		href: p.href,
-		repo: p.repo,
-	};
-}
 
 function toProject(r: Row): Project {
 	const owner = str(r.repo_owner);
@@ -111,7 +93,7 @@ export async function getProjects(): Promise<Project[]> {
 	return withFallback(
 		"getProjects",
 		async (d) => (await d.getAll<Row>("projects")).sort(bySort).map(toProject),
-		() => RAW_PROJECTS.map(toStaticProject),
+		none,
 	);
 }
 
@@ -137,15 +119,7 @@ export async function getExperience(): Promise<ExperienceEntry[]> {
 				state: r.state as ExperienceEntry["state"],
 				description: str(r.description),
 			})),
-		() =>
-			RAW_CAREER.map((e) => ({
-				id: `${e.year}-${e.org}`,
-				slug: `${e.year}-${e.org.toLowerCase()}`,
-				year: e.year,
-				org: e.org,
-				role: e.role,
-				state: e.state,
-			})),
+		none,
 	);
 }
 
@@ -153,16 +127,17 @@ export async function getExperience(): Promise<ExperienceEntry[]> {
 // Profile (singleton)
 // ---------------------------------------------------------------------------
 
-const STATIC_PROFILE: Profile = {
+/**
+ * Identity constants — the only content kept in code, so the shell can
+ * still say whose site this is when the backend is down. No bio, history
+ * or claims here: those live in the `profile` row and nowhere else.
+ */
+const IDENTITY: Profile = {
 	name: "Alshafaraz Gazi",
-	role: "Full-Stack Developer & System Architect",
+	role: "Full-Stack Developer",
 	location: "Auckland, New Zealand",
 	availability: true,
 	email: "alshafaraz.gazi@gmail.com",
-	// Written strictly from what this repo already asserts: the career
-	// log in `src/lib/data/career.ts` (2013 → present) and the stack in
-	// `src/lib/data/skills.ts`. No claims beyond those two sources.
-	bio: "Full-stack engineer working across TypeScript/React on the front and C#/.NET and PHP on the back, with SQL and Python for the data side. Twelve years of delivery since 2013 — logistics, tertiary education, hospitality software, insurance and agritech — most of it spent on systems that other people's work depends on being correct.",
 	social: {
 		github: "https://github.com/coderchef26",
 		linkedin: "https://www.linkedin.com/in/gazi-ah/",
@@ -181,19 +156,19 @@ export async function getProfile(): Promise<Profile> {
 			return {
 				name: r.name as string,
 				role: r.role as string,
-				location: str(r.location) ?? STATIC_PROFILE.location,
+				location: str(r.location) ?? IDENTITY.location,
 				availability: Boolean(r.availability),
-				email: str(r.email) ?? STATIC_PROFILE.email,
+				email: str(r.email) ?? IDENTITY.email,
 				bio: str(r.bio),
 				social: {
-					github: str(r.github) ?? STATIC_PROFILE.social?.github,
-					linkedin: str(r.linkedin) ?? STATIC_PROFILE.social?.linkedin,
-					instagram: str(r.instagram) ?? STATIC_PROFILE.social?.instagram,
+					github: str(r.github) ?? IDENTITY.social?.github,
+					linkedin: str(r.linkedin) ?? IDENTITY.social?.linkedin,
+					instagram: str(r.instagram) ?? IDENTITY.social?.instagram,
 					twitter: str(r.twitter),
 				},
 			};
 		},
-		() => STATIC_PROFILE,
+		() => IDENTITY,
 	);
 }
 
@@ -231,7 +206,7 @@ export async function getEducation(): Promise<EducationRecord[]> {
 					notes: (r.notes as string[]) ?? [],
 				})),
 			),
-		() => sortEducation(EDUCATION),
+		none,
 	);
 }
 
@@ -254,11 +229,7 @@ async function statusRows(
 
 /** System status rows for the HUD StatusTable (home + experience readouts). */
 export async function getSystemStatus(): Promise<StatusRow[]> {
-	return withFallback(
-		"getSystemStatus",
-		(d) => statusRows(d, "system"),
-		() => SYSTEM_STATUS,
-	);
+	return withFallback("getSystemStatus", (d) => statusRows(d, "system"), none);
 }
 
 // ---------------------------------------------------------------------------
@@ -275,17 +246,13 @@ export async function getResumeStages(): Promise<ResumeStage[]> {
 				title: r.title as string,
 				subtitle: r.subtitle as string,
 			})),
-		() => RESUME_STAGES,
+		none,
 	);
 }
 
 /** Generator readout rows (target role, formats, vault size, source). */
 export async function getResumeStatus(): Promise<StatusRow[]> {
-	return withFallback(
-		"getResumeStatus",
-		(d) => statusRows(d, "resume"),
-		() => RESUME_STATUS,
-	);
+	return withFallback("getResumeStatus", (d) => statusRows(d, "resume"), none);
 }
 
 /** Versioned resume vault, newest first. */
@@ -299,7 +266,7 @@ export async function getResumeVault(): Promise<ResumeVersion[]> {
 					label: r.label as string,
 					values: [r.target_role as string, String(r.issued_at)],
 				})),
-		() => RESUME_VERSIONS,
+		none,
 	);
 }
 
@@ -318,7 +285,7 @@ export async function getSkillDomains(): Promise<SkillDomain[]> {
 				level: Number(r.level),
 				summary: r.summary as string,
 			})),
-		() => SKILL_DOMAINS,
+		none,
 	);
 }
 
@@ -336,7 +303,7 @@ export async function getSkills(): Promise<Skill[]> {
 					years: Number(r.years),
 				}))
 				.sort((a, b) => b.level - a.level),
-		() => [...SKILLS].sort((a, b) => b.level - a.level),
+		none,
 	);
 }
 
