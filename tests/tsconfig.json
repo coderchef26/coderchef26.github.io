@@ -1,0 +1,11 @@
+{
+	"//": "Unit tests run under node --test with native type stripping, which needs .ts import paths. Kept out of the Next build (root tsconfig excludes tests/).",
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"types": ["node"]
+	},
+	"include": ["./**/*.ts"],
+	"exclude": []
+}

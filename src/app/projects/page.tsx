@@ -8,7 +8,7 @@ import { getProjects } from "@/lib/content/provider";
 export const metadata: Metadata = {
 	title: "Projects — Mission Archive | Alshafaraz Gazi",
 	description:
-		"Selected projects: web platforms, AI assistants and engineering systems.",
+		"Public projects live from GitHub, with build, activity and npm signals.",
 };
 
 /** ISR: content comes from Supabase via the provider; refresh every 5 min. */
