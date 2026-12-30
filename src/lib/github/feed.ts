@@ -16,8 +16,10 @@
 
 import {
 	buildState,
+	type CheckRun,
 	type GhRepo,
 	isListable,
+	latestBuildRuns,
 	type RepoSignals,
 	repoFromUrl,
 	repoId,
@@ -91,7 +93,7 @@ async function repoSignals(repo: GhRepo): Promise<RepoSignals> {
 		getJson<unknown[]>(
 			`${base}/commits?sha=${ref}&since=${since90d()}&per_page=${COMMIT_PAGE}`,
 		),
-		getJson<{ check_runs: { conclusion: string | null }[] }>(
+		getJson<{ check_runs: CheckRun[] }>(
 			`${base}/commits/${ref}/check-runs?per_page=100`,
 		),
 		getJson<{ statuses: { state: string }[] }>(`${base}/commits/${ref}/status`),
@@ -111,7 +113,7 @@ async function repoSignals(repo: GhRepo): Promise<RepoSignals> {
 		build:
 			checks || status
 				? buildState(
-						(checks?.check_runs ?? []).map((c) => c.conclusion),
+						latestBuildRuns(checks?.check_runs ?? []),
 						(status?.statuses ?? []).map((s) => s.state),
 					)
 				: undefined,

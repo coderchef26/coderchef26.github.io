@@ -45,7 +45,7 @@ function commits(s: ProjectStats): string | undefined {
 export function signalSummary(s: ProjectStats): string {
 	const parts = [`★ ${compact(s.stars)}`, `⑂ ${compact(s.forks)}`];
 	const c = commits(s);
-	if (c !== undefined) parts.push(`${c} commits / 90d`);
+	if (c !== undefined) parts.push(`${c} commit${c === "1" ? "" : "s"} / 90d`);
 	if (s.npmWeekly !== undefined) parts.push(`npm ${compact(s.npmWeekly)} / wk`);
 	return parts.join(" · ");
 }

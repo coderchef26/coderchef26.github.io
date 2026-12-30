@@ -76,6 +76,43 @@ export function isListable(repo: GhRepo): boolean {
 	return true;
 }
 
+/** The subset of a GitHub check run the build state reads. */
+export interface CheckRun {
+	name: string;
+	conclusion: string | null;
+	started_at: string | null;
+	app?: { slug?: string } | null;
+}
+
+/**
+ * Housekeeping runs that aren't the build. Dependabot's update jobs run
+ * on the default branch (as the `dependabot` app, or as an Actions job
+ * named "Dependabot…") and fail for reasons unrelated to the code, e.g.
+ * an unresolvable version bump.
+ */
+const NON_BUILD_APPS = new Set(["dependabot"]);
+const NON_BUILD_NAME = /^dependabot\b/i;
+
+/**
+ * Conclusions of the runs that describe the build: non-build apps are
+ * dropped and only the latest run of each check name counts, so an old
+ * failure that was re-run green doesn't mark the build failing.
+ */
+export function latestBuildRuns(runs: CheckRun[]): (string | null)[] {
+	const latest = new Map<string, CheckRun>();
+	for (const r of runs) {
+		if (r.app?.slug && NON_BUILD_APPS.has(r.app.slug)) continue;
+		if (NON_BUILD_NAME.test(r.name)) continue;
+		const seen = latest.get(r.name);
+		if (
+			!seen ||
+			Date.parse(r.started_at ?? "") > Date.parse(seen.started_at ?? "")
+		)
+			latest.set(r.name, r);
+	}
+	return [...latest.values()].map((r) => r.conclusion);
+}
+
 /** Collapse check runs + commit statuses into one state. */
 export function buildState(
 	checkConclusions: (string | null)[],

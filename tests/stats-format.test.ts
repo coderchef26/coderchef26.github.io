@@ -56,6 +56,15 @@ describe("signalSummary", () => {
 	});
 });
 
+describe("signalSummary plural", () => {
+	it("says commit for exactly one", () => {
+		assert.equal(
+			signalSummary({ ...base, commits90d: 1 }),
+			"★ 2 · ⑂ 1 · 1 commit / 90d",
+		);
+	});
+});
+
 describe("signalRows", () => {
 	it("omits missing signals", () => {
 		assert.deepEqual(

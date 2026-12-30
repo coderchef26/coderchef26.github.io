@@ -7,8 +7,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
 	buildState,
+	type CheckRun,
 	type GhRepo,
 	isListable,
+	latestBuildRuns,
 	mergeProjects,
 	type ProjectOverride,
 	type RepoSignals,
@@ -81,6 +83,50 @@ describe("buildState", () => {
 	});
 	it("treats only neutral/skipped results as unknown", () => {
 		assert.equal(buildState(["skipped", "neutral"], []), "unknown");
+	});
+});
+
+describe("latestBuildRuns", () => {
+	const run = (
+		name: string,
+		conclusion: string | null,
+		started: string,
+		app = "github-actions",
+	): CheckRun => ({
+		name,
+		conclusion,
+		started_at: started,
+		app: { slug: app },
+	});
+
+	it("ignores Dependabot update jobs", () => {
+		assert.deepEqual(
+			latestBuildRuns([
+				run("Dependabot", "failure", "2026-12-30T00:00:00Z", "dependabot"),
+				run("Test", "success", "2026-12-30T00:00:00Z"),
+			]),
+			["success"],
+		);
+	});
+	it("ignores Dependabot jobs run through GitHub Actions", () => {
+		assert.deepEqual(
+			latestBuildRuns([
+				run("Dependabot", "failure", "2026-12-30T00:00:00Z"),
+				run("Dependabot Updates", "failure", "2026-12-30T00:00:00Z"),
+				run("Test & Lint", "success", "2026-12-30T00:00:00Z"),
+			]),
+			["success"],
+		);
+	});
+	it("keeps only the latest run of each check", () => {
+		assert.deepEqual(
+			latestBuildRuns([
+				run("Test", "failure", "2026-12-29T00:00:00Z"),
+				run("Test", "success", "2026-12-30T00:00:00Z"),
+				run("Lint", "success", "2026-12-28T00:00:00Z"),
+			]).sort(),
+			["success", "success"],
+		);
 	});
 });
 
