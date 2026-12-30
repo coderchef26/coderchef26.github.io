@@ -19,6 +19,8 @@
 
 import { SupabaseAdapter } from "@azmr/db-supabase";
 import { createClient } from "@supabase/supabase-js";
+import { fetchGithubFeed } from "@/lib/github/feed";
+import { mergeProjects, type ProjectOverride } from "@/lib/github/feed-core";
 import type {
 	EducationRecord,
 	ExperienceEntry,
@@ -72,29 +74,42 @@ const str = (v: unknown): string | undefined =>
 // Projects
 // ---------------------------------------------------------------------------
 
-function toProject(r: Row): Project {
-	const owner = str(r.repo_owner);
-	const name = str(r.repo_name);
+/** A `projects` row: an override for a GitHub repo, or a non-GitHub project. */
+function toOverride(r: Row): ProjectOverride {
 	return {
 		id: r.id as string,
-		slug: r.slug as string,
-		name: r.name as string,
-		caption: r.caption as string,
-		year: r.year as string,
+		repoOwner: str(r.repo_owner),
+		repoName: str(r.repo_name),
+		slug: str(r.slug),
+		name: str(r.name),
+		caption: str(r.caption),
+		year: str(r.year),
 		stack: (r.stack as string[]) ?? [],
 		highlights: (r.highlights as string[]) ?? [],
 		href: str(r.href),
 		image: str(r.image),
-		repo: owner && name ? { owner, name } : undefined,
+		hidden: Boolean(r.hidden),
+		pinned: Boolean(r.pinned),
+		sortOrder: Number(r.sort_order ?? 0),
 	};
 }
 
+/**
+ * Public repos from GitHub (see `@/lib/github/feed`), merged with the
+ * owner's overrides from the `projects` table. Either side can be
+ * unavailable: no DB → repos with GitHub's own copy; no GitHub → only
+ * hand-written projects; neither → [] and the empty state.
+ */
 export async function getProjects(): Promise<Project[]> {
-	return withFallback(
-		"getProjects",
-		async (d) => (await d.getAll<Row>("projects")).sort(bySort).map(toProject),
-		none,
-	);
+	const [overrides, feed] = await Promise.all([
+		withFallback(
+			"getProjectOverrides",
+			async (d) => (await d.getAll<Row>("projects")).map(toOverride),
+			none,
+		),
+		fetchGithubFeed(),
+	]);
+	return mergeProjects(feed.repos, feed.signals, overrides);
 }
 
 export async function getProject(slug: string): Promise<Project | null> {

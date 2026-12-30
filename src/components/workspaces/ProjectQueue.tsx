@@ -10,12 +10,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/hud";
 import { ViewTransitionLink } from "@/components/motion/ViewTransitionLink";
 import type { Project } from "@/lib/content/types";
+import { signalSummary } from "@/lib/github/stats-format";
 import {
 	type DeployState,
 	type DeployStatus,
 	fetchDeployStatus,
 	repoKey,
-} from "@/lib/github";
+} from "@/lib/github/status";
 import { addToast } from "@/lib/toast";
 
 /** Readout dot colour per build state — all from tokens.css. */
@@ -207,6 +208,11 @@ export function ProjectQueue({ projects }: { projects: Project[] }) {
 								<p className="mt-[var(--space-3)] font-mono text-xs text-accent">
 									{p.stack.join(" · ")}
 								</p>
+								{p.stats ? (
+									<p className="mt-[var(--space-2)] font-mono text-xs text-text-dim">
+										{signalSummary(p.stats)}
+									</p>
+								) : null}
 								{isActive && status ? (
 									<p className="mt-[var(--space-2)] flex flex-wrap items-center gap-2 font-mono text-xs text-text-dim">
 										<span

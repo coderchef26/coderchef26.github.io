@@ -12,9 +12,10 @@
  * decoration pretending to be data").
  */
 
-import type { Repo } from "@/lib/content/types";
+import type { BuildState, Repo } from "@/lib/content/types";
+import { ago, BUILD_LABEL } from "./stats-format";
 
-export type DeployState = "passing" | "failing" | "pending" | "unknown";
+export type DeployState = BuildState;
 
 export type DeployStatus = {
 	state: DeployState;
@@ -35,21 +36,6 @@ export function repoKey(repo: Repo): string {
 	return `${repo.owner}/${repo.name}`;
 }
 
-/** "pushed 3d ago" / "pushed 4h ago" / "pushed just now". */
-function relativePush(iso: string): string {
-	const then = Date.parse(iso);
-	if (Number.isNaN(then)) return "";
-	const mins = Math.max(0, Math.round((Date.now() - then) / 60000));
-	if (mins < 2) return "pushed just now";
-	if (mins < 60) return `pushed ${mins}m ago`;
-	const hours = Math.round(mins / 60);
-	if (hours < 24) return `pushed ${hours}h ago`;
-	const days = Math.round(hours / 24);
-	if (days < 30) return `pushed ${days}d ago`;
-	const months = Math.round(days / 30);
-	return `pushed ${months}mo ago`;
-}
-
 function toState(combined: string, checkCount: number): DeployState {
 	if (checkCount === 0) return "unknown";
 	if (combined === "success") return "passing";
@@ -57,13 +43,6 @@ function toState(combined: string, checkCount: number): DeployState {
 	if (combined === "failure" || combined === "error") return "failing";
 	return "unknown";
 }
-
-const STATE_LABEL: Record<DeployState, string> = {
-	passing: "PASSING",
-	failing: "FAILING",
-	pending: "RUNNING",
-	unknown: "NO CHECKS",
-};
 
 /**
  * Fetch combined commit status for a repo's default branch.
@@ -93,7 +72,7 @@ export async function fetchDeployStatus(
 		} = await repoRes.json();
 
 		const branch = meta.default_branch ?? "main";
-		const detail = meta.pushed_at ? relativePush(meta.pushed_at) : "";
+		const detail = meta.pushed_at ? `pushed ${ago(meta.pushed_at)}` : "";
 		const url = meta.html_url ?? `https://github.com/${key}`;
 
 		let state: DeployState = "unknown";
@@ -109,7 +88,7 @@ export async function fetchDeployStatus(
 
 		const value: DeployStatus = {
 			state,
-			stateLabel: STATE_LABEL[state],
+			stateLabel: BUILD_LABEL[state],
 			detail,
 			branch,
 			url,

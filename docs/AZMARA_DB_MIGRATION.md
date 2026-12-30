@@ -491,3 +491,31 @@ A fully automatic "email goes out the instant you publish" needs either a Supaba
 | Prismic — `home` singleton | Homepage SEO metadata only (title/description/OG image) — **not** page content | Slice Machine → Prismic |
 | Prismic — `page` type | Any one-off freeform page outside the OS shell's fixed routes, served at `/<uid>` | Slice Machine → Prismic |
 | Prismic — `blog`, `contact_page`, `settings` types | Schemas exist in `customtypes/`, **nothing in the live app queries them** — superseded by `posts`, `/contact`, and `src/lib/nav.ts` respectively | Orphaned; candidates to delete from Slice Machine once confirmed nothing live depends on them |
+
+## 12 — GitHub project feed + `projects` as overrides (2026-12-31)
+
+`/projects` is no longer a hand-entered list. `getProjects()` merges two sources:
+
+1. **GitHub** (`src/lib/github/feed.ts`): every public, non-fork, non-archived repo of `coderchef26` (user) and `azmara-labs` (org), except `.github` and profile-README repos. Per repo it fetches 90-day commits on the default branch, check runs + commit statuses (build state), the latest release (or tag), and languages by bytes. npm weekly downloads for `@azmr/*` are summed onto the repo each package's `repository` field points at. Everything is cached by Next for an hour (npm for a day). The server reads optional `GITHUB_TOKEN` (fine-grained, public read only, server-only).
+2. **`projects` table**: the override layer (migration `projects_as_github_overrides`):
+
+```sql
+alter table public.projects
+  alter column id set default gen_random_uuid()::text,
+  alter column slug drop not null, alter column name drop not null,
+  alter column caption drop not null, alter column year drop not null,
+  add column hidden boolean not null default false,
+  add column pinned boolean not null default false;
+-- repo_owner/repo_name both set or both null
+-- a row is a repo override OR a complete hand-written project
+-- one override per repo (case-insensitive unique index)
+```
+
+| Row has a repo? | Effect |
+| --- | --- |
+| yes, `hidden = true` | repo is left off the site |
+| yes, `pinned = true` | repo is listed first, ordered by `sort_order` |
+| yes, copy columns set | `name` / `caption` / `highlights` / `stack` / `href` replace GitHub's |
+| no | a hand-written, non-GitHub project (needs `slug`, `name`, `caption`, `year`) |
+
+Unpinned repos are ordered by most recent push. A project's "rating" is the set of real signals (stars, forks, commits, last push, build, release, npm reach, languages); there is no synthetic score. Pure logic is in `src/lib/github/feed-core.ts` and `stats-format.ts`, tested by `npm test`.

@@ -12,7 +12,8 @@
 		"lint:fix": "biome check --write .",
 		"typecheck": "tsc --noEmit -p tsconfig.check.json",
 		"slicemachine": "start-slicemachine",
-		"format": "biome format --write ."
+		"format": "biome format --write .",
+		"test": "node --test \"tests/**/*.test.ts\""
 	},
 	"dependencies": {
 		"@azmr/db-supabase": "^0.2.0",
