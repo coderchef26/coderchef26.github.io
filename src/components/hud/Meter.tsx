@@ -11,6 +11,7 @@ export function Meter({
 	label,
 	value,
 	note,
+	display,
 	index = 0,
 	className = "",
 }: {
@@ -19,6 +20,11 @@ export function Meter({
 	value: number;
 	/** Optional dim caption under the bar. */
 	note?: string;
+	/**
+	 * Text shown instead of "NN%", e.g. "4.5 yrs" when the bar is a
+	 * relative length rather than a score.
+	 */
+	display?: string;
 	/** Stagger position for the reveal animation. */
 	index?: number;
 	className?: string;
@@ -29,13 +35,14 @@ export function Meter({
 		<div className={`hud-meter ${className}`}>
 			<div className="hud-meter-head">
 				<span className="hud-meter-label">{label}</span>
-				<span className="hud-meter-value">{pct}%</span>
+				<span className="hud-meter-value">{display ?? `${pct}%`}</span>
 			</div>
 			<div
 				className="hud-meter-track"
 				role="progressbar"
-				aria-label={`${label} proficiency`}
+				aria-label={label}
 				aria-valuenow={pct}
+				aria-valuetext={display}
 				aria-valuemin={0}
 				aria-valuemax={100}
 			>

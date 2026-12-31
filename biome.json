@@ -12,15 +12,7 @@
 			"!**/.next",
 			"!**/node_modules",
 			"!**/public",
-			"!**/.slicemachine",
-			"!**/prismicio-types.d.ts",
 			"!**/docs/shell-preview.html",
-			"!**/customtypes",
-			"!src/components/atlas",
-			"!src/components/effects",
-			"!src/components/navigation",
-			"!src/slices",
-			"!src/app/\\[uid\\]",
 			"!src/app/api"
 		]
 	},

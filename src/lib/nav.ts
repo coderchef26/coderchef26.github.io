@@ -4,6 +4,7 @@ import {
 	FileDown,
 	FolderKanban,
 	GraduationCap,
+	HandHeart,
 	Home,
 	type LucideIcon,
 	Mail,
@@ -29,7 +30,8 @@ export const NAV_ITEMS: NavItem[] = [
 	{ href: "/about", label: "About", icon: UserRound },
 	{ href: "/blog", label: "Blog", icon: Rss },
 	{ href: "/contact", label: "Contact", icon: Mail },
-	{ href: "/atlas", label: "Atlas", icon: Sparkles },
+	{ href: "/sponsor", label: "Sponsor", icon: HandHeart },
+	{ href: "/azmara", label: "Azmara", icon: Sparkles },
 ];
 
 /** Grid tiles = everything except Home itself. */

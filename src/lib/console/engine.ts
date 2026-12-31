@@ -1,9 +1,9 @@
 /**
- * Atlas Console — deterministic command engine.
+ * Azmara Console — deterministic command engine.
  *
  * Pure functions only: no React, no DOM, no network, no LLM. Every
  * answer is assembled from the `ConsoleKnowledge` snapshot that the
- * `/atlas` server route builds from `@/lib/content/provider`, so the
+ * `/azmara` server route builds from `@/lib/content/provider`, so the
  * console can never say anything the rest of the OS doesn't already
  * assert. (The legacy assistant this replaces answered from
  * `mockData.ts` fixtures — invented degrees and placeholder projects.)
@@ -15,6 +15,7 @@
  *   4. typo recovery  — Levenshtein ≤ 2 → "did you mean …?"
  */
 
+import { describeEvidence, yrs } from "@/lib/content/skill-evidence";
 import type {
 	ExperienceEntry,
 	Profile,
@@ -223,10 +224,10 @@ const COMMANDS: CommandSpec[] = [
 				return {
 					lines: [
 						...[...kb.domains]
-							.sort((a, b) => b.level - a.level)
+							.sort((a, b) => b.years - a.years)
 							.map((d) =>
 								out(
-									`${d.label} ${d.level}% — ${d.summary}`,
+									`${d.label} ${yrs(d.years)} — ${d.summary}`,
 									d.id.toUpperCase(),
 								),
 							),
@@ -245,7 +246,7 @@ const COMMANDS: CommandSpec[] = [
 			}
 			return {
 				lines: pool.map((s) =>
-					out(`${s.name} ${s.level}% · ${s.years}y`, s.domain.toUpperCase()),
+					out(`${s.name} · ${describeEvidence(s)}`, s.domain.toUpperCase()),
 				),
 			};
 		},

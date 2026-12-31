@@ -19,8 +19,20 @@
 
 import { SupabaseAdapter } from "@azmr/db-supabase";
 import { createClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { fetchGithubFeed } from "@/lib/github/feed";
-import { mergeProjects, type ProjectOverride } from "@/lib/github/feed-core";
+import {
+	mergeProjects,
+	type ProjectOverride,
+	rankLanguages,
+	repoId,
+} from "@/lib/github/feed-core";
+import {
+	computeSkills,
+	type RepoLanguages,
+	rollup,
+	type SkillRow,
+} from "./skill-evidence";
 import type {
 	EducationRecord,
 	ExperienceEntry,
@@ -32,6 +44,7 @@ import type {
 	Skill,
 	SkillDomain,
 	StatusRow,
+	WorkItem,
 } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -121,22 +134,74 @@ export async function getProject(slug: string): Promise<Project | null> {
 // Experience
 // ---------------------------------------------------------------------------
 
-export async function getExperience(): Promise<ExperienceEntry[]> {
-	return withFallback(
-		"getExperience",
-		async (d) =>
-			(await d.getAll<Row>("experience")).sort(bySort).map((r) => ({
-				id: r.id as string,
-				slug: r.slug as string,
-				year: r.year as string,
-				org: r.org as string,
-				role: r.role as string,
-				state: r.state as ExperienceEntry["state"],
-				description: str(r.description),
-			})),
-		none,
-	);
-}
+/** "2023-10-01" (Postgres date) → "2023-10". */
+const ymOf = (v: unknown): string | undefined =>
+	typeof v === "string" && v.length >= 7 ? v.slice(0, 7) : undefined;
+
+/**
+ * Jobs, newest first, each with the work done in it and the skills each
+ * work item used. `year` and `state` are derived from the dates.
+ * Cached per request: /skills reads it again to compute evidence.
+ */
+export const getExperience = cache(
+	async (): Promise<ExperienceEntry[]> =>
+		withFallback(
+			"getExperience",
+			async (d) => {
+				const [jobs, items, links] = await Promise.all([
+					d.getAll<Row>("experience"),
+					d.getAll<Row>("work_items"),
+					d.getAll<Row>("work_item_skills"),
+				]);
+
+				const skillsByItem = new Map<string, string[]>();
+				for (const l of links) {
+					const id = l.work_item_id as string;
+					skillsByItem.set(id, [
+						...(skillsByItem.get(id) ?? []),
+						l.skill_id as string,
+					]);
+				}
+				const workByJob = new Map<string, WorkItem[]>();
+				for (const i of [...items].sort(bySort)) {
+					const job = i.experience_id as string;
+					workByJob.set(job, [
+						...(workByJob.get(job) ?? []),
+						{
+							id: i.id as string,
+							description: i.description as string,
+							skills: skillsByItem.get(i.id as string) ?? [],
+						},
+					]);
+				}
+
+				return jobs
+					.map((r): ExperienceEntry => {
+						const start = ymOf(r.start_date) ?? "";
+						const end = ymOf(r.end_date);
+						return {
+							id: r.id as string,
+							slug: r.slug as string,
+							org: r.org as string,
+							role: r.role as string,
+							start,
+							end,
+							year: start.slice(0, 4),
+							state: end ? "ESTABLISHED" : "ACTIVE",
+							description: str(r.description),
+							work: workByJob.get(r.id as string) ?? [],
+						};
+					})
+					.sort(
+						(a, b) =>
+							b.start.localeCompare(a.start) ||
+							(Number(jobs.find((j) => j.id === a.id)?.sort_order) || 0) -
+								(Number(jobs.find((j) => j.id === b.id)?.sort_order) || 0),
+					);
+			},
+			none,
+		),
+);
 
 // ---------------------------------------------------------------------------
 // Profile (singleton)
@@ -289,37 +354,65 @@ export async function getResumeVault(): Promise<ResumeVersion[]> {
 // Skills / capability matrix
 // ---------------------------------------------------------------------------
 
-/** Radar axes in render order (clockwise from 12 o'clock). */
-export async function getSkillDomains(): Promise<SkillDomain[]> {
-	return withFallback(
-		"getSkillDomains",
-		async (d) =>
-			(await d.getAll<Row>("skill_domains")).sort(bySort).map((r) => ({
-				id: r.id as string,
-				label: r.label as string,
-				level: Number(r.level),
-				summary: r.summary as string,
-			})),
-		none,
+/**
+ * Skills and domains computed from evidence (work items + public repos)
+ * by `skill-evidence.ts`. Nothing here is self-rated; skills and domains
+ * without evidence are left out. Cached per request.
+ */
+const getSkillMatrix = cache(async () => {
+	const [rows, domainRows, experience, feed] = await Promise.all([
+		withFallback(
+			"getSkills",
+			async (d) =>
+				(await d.getAll<Row>("skills")).map(
+					(r): SkillRow => ({
+						id: r.id as string,
+						name: r.name as string,
+						domain: r.domain as string,
+						githubLanguages: (r.github_languages as string[]) ?? [],
+					}),
+				),
+			none,
+		),
+		withFallback(
+			"getSkillDomains",
+			async (d) =>
+				(await d.getAll<Row>("skill_domains")).sort(bySort).map((r) => ({
+					id: r.id as string,
+					label: r.label as string,
+					summary: r.summary as string,
+				})),
+			none,
+		),
+		getExperience(),
+		fetchGithubFeed(),
+	]);
+
+	const repos: RepoLanguages[] = feed.repos.map((r) => {
+		const id = repoId(r.owner.login, r.name);
+		return {
+			repo: id,
+			pushedAt: r.pushed_at,
+			languages: rankLanguages(feed.signals.get(id)?.languages),
+		};
+	});
+	const now = new Date();
+	return rollup(
+		computeSkills(rows, experience, repos, now),
+		domainRows,
+		experience,
+		now,
 	);
+});
+
+/** Radar axes in render order (clockwise from 12 o'clock), with evidence. */
+export async function getSkillDomains(): Promise<SkillDomain[]> {
+	return (await getSkillMatrix()).domains;
 }
 
-/** All skills, strongest first. Callers group by `domain` as needed. */
+/** Skills with evidence, strongest first. Callers group by `domain`. */
 export async function getSkills(): Promise<Skill[]> {
-	return withFallback(
-		"getSkills",
-		async (d) =>
-			(await d.getAll<Row>("skills"))
-				.map((r) => ({
-					id: r.id as string,
-					name: r.name as string,
-					domain: r.domain as string,
-					level: Number(r.level),
-					years: Number(r.years),
-				}))
-				.sort((a, b) => b.level - a.level),
-		none,
-	);
+	return (await getSkillMatrix()).skills;
 }
 
 // ---------------------------------------------------------------------------

@@ -1140,8 +1140,8 @@
 		}
 	}
 
-	/* ---- Atlas console (Phase 8): scrollback well + prompt + chips ---- */
-	.atlas-log {
+	/* ---- Azmara console (Phase 8, was Atlas): scrollback well + prompt + chips ---- */
+	.azmara-log {
 		height: clamp(16rem, 48dvh, 30rem);
 		overflow-y: auto;
 		overscroll-behavior: contain;
@@ -1149,48 +1149,48 @@
 	}
 
 	/* Console output wraps (bios, highlights); the head column stays fixed. */
-	.atlas-line {
+	.azmara-line {
 		white-space: normal;
 		line-height: 1.7;
 		padding-block: 0.1em;
 	}
 
-	.atlas-line > b {
+	.azmara-line > b {
 		flex: 0 0 auto;
 		min-width: 4.5ch;
 	}
 
-	.atlas-line > span,
-	.atlas-line > a {
+	.azmara-line > span,
+	.azmara-line > a {
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
 
-	.atlas-line[data-kind="in"] {
+	.azmara-line[data-kind="in"] {
 		margin-top: var(--space-2);
 		color: var(--color-accent-hot);
 	}
 
-	.atlas-line[data-kind="in"]:first-child {
+	.azmara-line[data-kind="in"]:first-child {
 		margin-top: 0;
 	}
 
-	.atlas-line[data-kind="sys"] {
+	.azmara-line[data-kind="sys"] {
 		color: var(--color-text-dim);
 	}
 
-	.atlas-line[data-kind="err"] {
+	.azmara-line[data-kind="err"] {
 		color: var(--color-warn);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.atlas-line {
+		.azmara-line {
 			animation: hud-row-reveal 0.28s var(--ease-hud) both;
 			animation-delay: calc(var(--row-i, 0) * 40ms);
 		}
 	}
 
-	.atlas-prompt {
+	.azmara-prompt {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -1204,17 +1204,17 @@
 			box-shadow var(--dur-tap) var(--ease-hud);
 	}
 
-	.atlas-prompt:focus-within {
+	.azmara-prompt:focus-within {
 		border-color: var(--color-stroke-bright);
 		box-shadow: var(--shadow-glow-sm);
 	}
 
-	.atlas-caret {
+	.azmara-caret {
 		font-family: var(--font-mono);
 		color: var(--color-accent);
 	}
 
-	.atlas-input {
+	.azmara-input {
 		flex: 1 1 auto;
 		min-width: 0;
 		background: transparent;
@@ -1226,28 +1226,28 @@
 		caret-color: var(--color-accent);
 	}
 
-	.atlas-input::placeholder {
+	.azmara-input::placeholder {
 		color: var(--color-text-dim);
 		opacity: 0.6;
 	}
 
-	.atlas-prompt .hud-icon-button {
+	.azmara-prompt .hud-icon-button {
 		border-radius: var(--radius-pill);
 	}
 
-	.atlas-prompt .hud-icon-button:disabled {
+	.azmara-prompt .hud-icon-button:disabled {
 		opacity: 0.45;
 		cursor: default;
 		box-shadow: none;
 	}
 
-	.atlas-chips {
+	.azmara-chips {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
 	}
 
-	.atlas-chip {
+	.azmara-chip {
 		padding: var(--space-1) var(--space-3);
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
@@ -1263,16 +1263,16 @@
 			transform var(--dur-tap) var(--ease-hud);
 	}
 
-	.atlas-chip:hover {
+	.azmara-chip:hover {
 		color: var(--color-accent);
 		border-color: var(--color-stroke-bright);
 	}
 
-	.atlas-chip:active {
+	.azmara-chip:active {
 		transform: scale(0.97);
 	}
 
-	.atlas-chip:focus-visible {
+	.azmara-chip:focus-visible {
 		outline: 2px solid var(--color-accent-hot);
 		outline-offset: 2px;
 	}
