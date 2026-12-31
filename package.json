@@ -34,7 +34,7 @@
 		"concurrently": "^10.1.0",
 		"open": "^11.0.4",
 		"postcss": "^8.5.35",
-		"typescript": "^6.0.3",
+		"typescript": "^7.1.2",
 		"wait-on": "^9.5.1"
 	}
 }
