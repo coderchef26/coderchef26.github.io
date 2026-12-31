@@ -12,7 +12,8 @@
 		"lint:fix": "biome check --write .",
 		"typecheck": "tsc --noEmit -p tsconfig.check.json && tsc --noEmit -p tests",
 		"format": "biome format --write .",
-		"test": "node --test \"tests/**/*.test.ts\""
+		"test": "node --test \"tests/**/*.test.ts\"",
+		"portrait": "node scripts/portrait.mjs"
 	},
 	"dependencies": {
 		"@azmr/db-supabase": "^0.2.3",
@@ -33,6 +34,7 @@
 		"concurrently": "^10.1.0",
 		"open": "^11.0.4",
 		"postcss": "^8.5.35",
+		"sharp": "^0.35.6",
 		"typescript": "^7.1.2",
 		"wait-on": "^9.5.1"
 	}
