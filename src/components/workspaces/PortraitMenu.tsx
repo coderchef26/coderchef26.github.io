@@ -162,13 +162,20 @@ function startPortrait(h: EngineHooks): Engine {
 			const solid: { x: number; y: number }[] = [];
 			if (loaded) {
 				// Each name leans towards its area but the oval spacing evens out.
-				const areaAngles = centroids.map((_, i) => {
+				const areas = centroids.map((_, i) => {
 					const p = anchorOf(i, { x: 0, y: 0 });
-					return Math.atan2(p.y - centre.y, p.x - centre.x);
+					return {
+						angle: Math.atan2(p.y - centre.y, p.x - centre.x),
+						// Real distance, so the column fallback still orders by area.
+						dist: Math.hypot(p.x - centre.x, p.y - centre.y),
+					};
 				});
-				anchors = spreadAngles(areaAngles, spread).map((t) => ({
-					x: centre.x + Math.cos(t),
-					y: centre.y + Math.sin(t),
+				anchors = spreadAngles(
+					areas.map((a) => a.angle),
+					spread,
+				).map((t, i) => ({
+					x: centre.x + areas[i].dist * Math.cos(t),
+					y: centre.y + areas[i].dist * Math.sin(t),
 				}));
 				for (const t of LAYOUT_TILTS)
 					for (const b of blocks) solid.push(project(b.u, b.v, b.z, t, view));
