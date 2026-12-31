@@ -117,3 +117,88 @@ export function cutOut(
 	}
 	return out;
 }
+
+/** One solid cell of the portrait grid. */
+export interface Cell {
+	x: number;
+	y: number;
+	r: number;
+	g: number;
+	b: number;
+}
+
+/** The solid (alpha > 0) cells of an RGBA grid, row-major. */
+export function cellsOf(
+	rgba: Uint8ClampedArray,
+	cols: number,
+	rows: number,
+): Cell[] {
+	const cells: Cell[] = [];
+	for (let y = 0; y < rows; y++)
+		for (let x = 0; x < cols; x++) {
+			const i = (y * cols + x) * 4;
+			if (rgba[i + 3] > 0)
+				cells.push({ x, y, r: rgba[i], g: rgba[i + 1], b: rgba[i + 2] });
+		}
+	return cells;
+}
+
+const K_MEANS_ITERATIONS = 12;
+
+function nearest(c: Cell, centroids: { x: number; y: number }[]): number {
+	let best = 0;
+	let bestD = Number.POSITIVE_INFINITY;
+	centroids.forEach((p, j) => {
+		const d = (c.x - p.x) ** 2 + (c.y - p.y) ** 2;
+		if (d < bestD) {
+			bestD = d;
+			best = j;
+		}
+	});
+	return best;
+}
+
+/**
+ * Split the cells into `k` areas by position (k-means, deterministic seeds at
+ * evenly spaced indexes). Zones are renumbered top to bottom (ties by x), so
+ * zone i is the i-th menu section in nav order.
+ */
+export function assignZones(
+	cells: Cell[],
+	k: number,
+): { zoneOf: number[]; centroids: { x: number; y: number }[] } {
+	const n = cells.length;
+	if (n === 0 || k <= 0) return { zoneOf: [], centroids: [] };
+	const count = Math.min(k, n);
+	let centroids = Array.from({ length: count }, (_, j) => {
+		const c = cells[Math.floor(((j + 0.5) * n) / count)];
+		return { x: c.x, y: c.y };
+	});
+	let zoneOf = cells.map((c) => nearest(c, centroids));
+	for (let it = 0; it < K_MEANS_ITERATIONS; it++) {
+		const sum = centroids.map(() => ({ x: 0, y: 0, n: 0 }));
+		cells.forEach((c, i) => {
+			const s = sum[zoneOf[i]];
+			s.x += c.x;
+			s.y += c.y;
+			s.n++;
+		});
+		// An emptied zone keeps its previous centroid.
+		centroids = sum.map((s, j) =>
+			s.n ? { x: s.x / s.n, y: s.y / s.n } : centroids[j],
+		);
+		zoneOf = cells.map((c) => nearest(c, centroids));
+	}
+
+	const order = centroids
+		.map((p, j) => ({ ...p, j }))
+		.sort((a, b) => a.y - b.y || a.x - b.x);
+	const rank: number[] = [];
+	order.forEach((p, i) => {
+		rank[p.j] = i;
+	});
+	return {
+		zoneOf: zoneOf.map((z) => rank[z]),
+		centroids: order.map(({ x, y }) => ({ x, y })),
+	};
+}

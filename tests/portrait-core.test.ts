@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cutOut } from "../src/lib/portrait/portrait-core.ts";
+import {
+	assignZones,
+	type Cell,
+	cellsOf,
+	cutOut,
+} from "../src/lib/portrait/portrait-core.ts";
 
 const N = 12;
 const GREY: RGB = [220, 220, 222];
@@ -71,5 +76,59 @@ describe("cutOut", () => {
 					[out[i * 4], out[i * 4 + 1], out[i * 4 + 2]],
 					[0, 0, 0],
 				);
+	});
+});
+
+/** A cols x rows block where every cell is solid. */
+function block(cols: number, rows: number): Cell[] {
+	const rgba = new Uint8ClampedArray(cols * rows * 4);
+	for (let i = 0; i < cols * rows; i++) rgba.set([120, 90, 70, 255], i * 4);
+	return cellsOf(rgba, cols, rows);
+}
+
+const dist2 = (c: Cell, p: { x: number; y: number }) =>
+	(c.x - p.x) ** 2 + (c.y - p.y) ** 2;
+
+describe("zones", () => {
+	it("cellsOf skips transparent cells", () => {
+		const rgba = new Uint8ClampedArray([
+			10, 20, 30, 255, 0, 0, 0, 0, 40, 50, 60, 255,
+		]);
+		const cells = cellsOf(rgba, 3, 1);
+		assert.equal(cells.length, 2);
+		assert.deepEqual(
+			cells.map((c) => c.x),
+			[0, 2],
+		);
+		assert.deepEqual(cells[1], { x: 2, y: 0, r: 40, g: 50, b: 60 });
+	});
+
+	it("assignZones is deterministic", () => {
+		const cells = block(20, 50);
+		assert.deepEqual(assignZones(cells, 10), assignZones(cells, 10));
+	});
+
+	it("every zone is used and zones are ordered top to bottom", () => {
+		const { zoneOf, centroids } = assignZones(block(20, 50), 10);
+		assert.equal(new Set(zoneOf).size, 10);
+		assert.equal(centroids.length, 10);
+		for (let i = 0; i < centroids.length - 1; i++)
+			assert.ok(
+				centroids[i].y <= centroids[i + 1].y,
+				`centroid ${i} (y ${centroids[i].y}) below centroid ${i + 1} (y ${centroids[i + 1].y})`,
+			);
+	});
+
+	it("each cell belongs to its nearest centroid", () => {
+		const cells = block(20, 50);
+		const { zoneOf, centroids } = assignZones(cells, 10);
+		cells.forEach((c, i) => {
+			const own = dist2(c, centroids[zoneOf[i]]);
+			for (const other of centroids)
+				assert.ok(
+					dist2(c, other) >= own - 1e-9,
+					`cell (${c.x}, ${c.y}) is closer to another centroid`,
+				);
+		});
 	});
 });
