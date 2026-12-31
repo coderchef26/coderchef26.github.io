@@ -1,13 +1,13 @@
-import { Tile } from "@/components/hud";
 import { Rise, Workspace } from "@/components/motion/Workspace";
 import { getProfile, getProjects } from "@/lib/content/provider";
 import { GRID_ITEMS } from "@/lib/nav";
 import { BuildReadout } from "./BuildReadout";
+import { PortraitMenu } from "./PortraitMenu";
 
 /**
- * Home — app grid (visual v2, approved from the design canvas).
+ * Home — the portrait menu (each area of the portrait is a section).
  *
- * Near-black surface, 4×2 gunmetal "engraved" tiles with a label strip,
+ * Near-black surface, the pixel portrait with its section names on an orbit,
  * and a slim operator strip underneath: who, latest mission, live build.
  * Nothing in the strip is invented — the mission comes from the provider
  * and the build readout renders only when the GitHub status call succeeds.
@@ -24,17 +24,9 @@ export async function HomeWorkspace() {
 	return (
 		<Workspace className="home-fit">
 			<Rise className="home-grid-area">
-				<nav aria-label="Workspaces" className="home-grid">
-					{GRID_ITEMS.map(({ href, label, icon: Icon }) => (
-						<Tile
-							key={href}
-							href={href}
-							label={label}
-							variant="engraved"
-							icon={<Icon strokeWidth={1.5} />}
-						/>
-					))}
-				</nav>
+				<PortraitMenu
+					items={GRID_ITEMS.map(({ href, label }) => ({ href, label }))}
+				/>
 			</Rise>
 
 			<Rise>

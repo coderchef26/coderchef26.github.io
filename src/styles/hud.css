@@ -1430,24 +1430,87 @@
 		min-height: 0;
 	}
 
-	.home-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		grid-auto-rows: minmax(0, 1fr);
-		gap: var(--space-3) var(--space-4);
+	/* ---- Portrait menu: the portrait's areas are the sections ------- */
+
+	.portrait-menu {
+		position: relative;
 		width: 100%;
-		max-width: 66rem;
 		height: 100%;
-		min-height: 15rem;
-		margin-inline: auto;
+		min-height: 22rem;
 	}
 
-	/* Short, wide windows (landscape phones): two rows instead of three */
-	@media (min-width: 40rem) and (max-height: 36rem) {
-		.home-grid {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
-			min-height: 9rem;
-		}
+	.portrait-canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		touch-action: manipulation;
+	}
+
+	/* Before placement (and without JS) the names are a plain centred list;
+	   they fade in once placed so nothing shifts. */
+	.portrait-names {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-content: center;
+		justify-content: center;
+		gap: var(--space-2);
+		padding: var(--space-3);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity var(--dur-tap) ease;
+	}
+
+	.portrait-menu[data-ready] .portrait-names {
+		opacity: 1;
+	}
+
+	.portrait-name {
+		display: inline-block;
+		padding: 5px 10px;
+		border: 1px solid hsl(215 19% 50% / 0.28);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--color-text-dim);
+		font-family: var(--font-ui);
+		font-size: var(--text-xs);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		text-decoration: none;
+		white-space: nowrap;
+		opacity: 0.38;
+		pointer-events: auto;
+		transition:
+			color var(--dur-tap) ease,
+			border-color var(--dur-tap) ease,
+			box-shadow var(--dur-tap) ease,
+			background-color var(--dur-tap) ease,
+			opacity var(--dur-tap) ease;
+	}
+
+	.portrait-name[data-active],
+	.portrait-name:hover,
+	.portrait-name:focus-visible {
+		opacity: 1;
+		color: var(--color-text);
+		border-color: var(--color-accent);
+		background-color: hsl(206 50% 8% / 0.65);
+		box-shadow: 0 0 18px hsl(193 100% 50% / 0.35);
+	}
+
+	.portrait-name:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+
+	.portrait-menu[data-placed] .portrait-names {
+		padding: 0;
+	}
+
+	.portrait-menu[data-placed] .portrait-name {
+		position: absolute;
 	}
 
 	.tile-engraved {

@@ -6,6 +6,7 @@ import {
 	cellsOf,
 	cutOut,
 	hitZone,
+	orbitOf,
 	placeNames,
 	project,
 	type Rect,
@@ -257,6 +258,7 @@ describe("geometry", () => {
 
 	it("placeNames puts every name on one ellipse", () => {
 		const rects = placeNames(WIDE);
+		assert.ok(orbitOf(WIDE.centre, rects), "orbitOf finds no ring");
 		const c = rects.map(centreOf);
 		// Least-squares fit of x^2/a^2 + y^2/b^2 = 1 about the centre through every name.
 		const rel = c.map((p) => ({
@@ -314,5 +316,35 @@ describe("geometry", () => {
 		const rects = placeNames(input);
 		assert.equal(rects.length, 10);
 		assertClearLayout(rects, input.solid, input.bounds, input.keepOut);
+	});
+});
+
+describe("orbit", () => {
+	const centre = { x: 500, y: 400 };
+	const at = (t: number, a: number, b: number): Rect => ({
+		x: centre.x + a * Math.cos(t) - 50,
+		y: centre.y + b * Math.sin(t) - 12,
+		w: 100,
+		h: 24,
+	});
+
+	it("orbitOf recovers the ellipse the names sit on", () => {
+		const rects = [0.3, 1.2, 2.0, 2.9, 4.1, 5.3].map((t) => at(t, 300, 200));
+		const o = orbitOf(centre, rects);
+		assert.ok(o, "expected an orbit");
+		assert.ok(Math.abs(o.a - 300) < 0.5, `a ${o.a}`);
+		assert.ok(Math.abs(o.b - 200) < 0.5, `b ${o.b}`);
+	});
+
+	it("orbitOf is null when the names are in columns", () => {
+		const rects = [0, 40, 80, 600, 640].flatMap((y) => [
+			{ x: 0, y, w: 100, h: 24 },
+			{ x: 900, y, w: 100, h: 24 },
+		]);
+		assert.equal(orbitOf(centre, rects), null);
+	});
+
+	it("orbitOf is null for fewer than two names", () => {
+		assert.equal(orbitOf(centre, [at(1, 300, 200)]), null);
 	});
 });

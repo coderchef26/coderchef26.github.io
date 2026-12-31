@@ -462,3 +462,43 @@ function placeInColumns(input: PlaceNamesInput): Rect[] {
 	}
 	return out;
 }
+
+/**
+ * The ellipse about `centre` that every name's centre sits on (within 1 px),
+ * for drawing the orbit line; null when the names are not on one ring (the
+ * column layout) or there are too few to tell.
+ */
+export function orbitOf(
+	centre: Point,
+	rects: Rect[],
+): { a: number; b: number } | null {
+	if (rects.length < 2) return null;
+	const rel = rects.map((r) => ({
+		x: r.x + r.w / 2 - centre.x,
+		y: r.y + r.h / 2 - centre.y,
+	}));
+	// Least squares for X / a^2 + Y / b^2 = 1 with X = x^2, Y = y^2.
+	let [sxx, sxy, syy, sx, sy] = [0, 0, 0, 0, 0];
+	for (const { x, y } of rel) {
+		const [X, Y] = [x * x, y * y];
+		sxx += X * X;
+		sxy += X * Y;
+		syy += Y * Y;
+		sx += X;
+		sy += Y;
+	}
+	const det = sxx * syy - sxy * sxy;
+	if (Math.abs(det) < 1e-9) return null;
+	const ia = (sx * syy - sy * sxy) / det;
+	const ib = (sy * sxx - sx * sxy) / det;
+	if (!(ia > 0 && ib > 0)) return null;
+	const a = 1 / Math.sqrt(ia);
+	const b = 1 / Math.sqrt(ib);
+	for (const { x, y } of rel) {
+		const t = Math.hypot(x, y);
+		if (t === 0) return null;
+		const onRing = 1 / Math.hypot(x / t / a, y / t / b);
+		if (Math.abs(t - onRing) > 1) return null;
+	}
+	return { a, b };
+}
