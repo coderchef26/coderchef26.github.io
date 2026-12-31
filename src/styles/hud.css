@@ -1648,10 +1648,11 @@
 			border-left: 0;
 		}
 
-		/* Compact: operator on its own line, mission and build side by side */
+		/* Compact: operator on its own line; mission and build side by side
+		   only when each has room, otherwise stacked */
 		.home-strip {
 			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 			gap: var(--space-2) var(--space-3);
 			padding: var(--space-2) var(--space-3);
 		}
@@ -1699,6 +1700,8 @@
 		font-size: var(--text-lg);
 		letter-spacing: 0.04em;
 		color: var(--color-text);
+		/* A long repo name wraps instead of running into the next cell */
+		overflow-wrap: anywhere;
 	}
 
 	/* ---- Dock shelf (visual v2): the reel's reflective ledge ------- */
