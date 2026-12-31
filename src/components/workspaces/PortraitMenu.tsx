@@ -177,7 +177,9 @@ function startPortrait(h: EngineHooks): Engine {
 			if (r.x < W && r.x + r.w > 0 && r.y < H && r.y + r.h > 0) keepOut.push(r);
 		}
 
-		const attempt = (scale: number, spread: number) => {
+		// `ring`: false for the column fallback, which needs the areas' real
+		// positions (it orders each column itself).
+		const attempt = (scale: number, spread: number, ring = true) => {
 			view = { ...view, cell: cell * scale };
 			const out: Rect[] = [...keepOut];
 			let anchors: { x: number; y: number }[];
@@ -192,16 +194,21 @@ function startPortrait(h: EngineHooks): Engine {
 						dist: Math.hypot(p.x - centre.x, p.y - centre.y),
 					};
 				});
+				const spreadOut = spreadAngles(
+					areas.map((a) => a.angle),
+					spread,
+				);
 				// Down each side, follow how high the areas sit (see orderBySide).
-				anchors = orderBySide(
-					spreadAngles(
-						areas.map((a) => a.angle),
-						spread,
-					),
-					areas.map((a) => ({
-						x: a.dist * Math.cos(a.angle),
-						y: a.dist * Math.sin(a.angle),
-					})),
+				anchors = (
+					ring
+						? orderBySide(
+								spreadOut,
+								areas.map((a) => ({
+									x: a.dist * Math.cos(a.angle),
+									y: a.dist * Math.sin(a.angle),
+								})),
+							)
+						: spreadOut
 				).map((t, i) => ({
 					x: centre.x + areas[i].dist * Math.cos(t),
 					y: centre.y + areas[i].dist * Math.sin(t),
@@ -247,7 +254,7 @@ function startPortrait(h: EngineHooks): Engine {
 					break search;
 				}
 			}
-		best ??= attempt(1, 0);
+		best ??= attempt(1, 0, false);
 		rects = best.placed;
 		snap = true;
 		h.onPlace(rects);
