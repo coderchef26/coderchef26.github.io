@@ -12,6 +12,7 @@ import {
 	project,
 	type Rect,
 	specular,
+	spreadAngles,
 	surfaceOf,
 	type Tilt,
 	type View,
@@ -44,6 +45,8 @@ const LAYOUT_TILTS: Tilt[] = [-1, 0, 1].flatMap((x) =>
 	[-1, 0, 1].map((y) => ({ x, y })),
 );
 const AVOID_SELECTOR = ".home-strip";
+/** How far names move from their areas towards even spacing (0..1). */
+const NAME_SPREAD = 0.6;
 /** Portrait sizes to try, largest first, for the names to fit on the orbit. */
 const RING_SCALES = [1, 0.9, 0.8, 0.7, 0.6];
 
@@ -157,7 +160,15 @@ function startPortrait(h: EngineHooks): Engine {
 			let anchors: { x: number; y: number }[];
 			const solid: { x: number; y: number }[] = [];
 			if (loaded) {
-				anchors = centroids.map((_, i) => anchorOf(i, { x: 0, y: 0 }));
+				// Each name leans towards its area but the oval spacing evens out.
+				const areaAngles = centroids.map((_, i) => {
+					const p = anchorOf(i, { x: 0, y: 0 });
+					return Math.atan2(p.y - centre.y, p.x - centre.x);
+				});
+				anchors = spreadAngles(areaAngles, NAME_SPREAD).map((t) => ({
+					x: centre.x + Math.cos(t),
+					y: centre.y + Math.sin(t),
+				}));
 				for (const t of LAYOUT_TILTS)
 					for (const b of blocks) solid.push(project(b.u, b.v, b.z, t, view));
 			} else {

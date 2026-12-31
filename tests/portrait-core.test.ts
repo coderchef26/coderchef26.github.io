@@ -11,6 +11,7 @@ import {
 	project,
 	type Rect,
 	specular,
+	spreadAngles,
 	surfaceOf,
 } from "../src/lib/portrait/portrait-core.ts";
 
@@ -346,5 +347,55 @@ describe("orbit", () => {
 
 	it("orbitOf is null for fewer than two names", () => {
 		assert.equal(orbitOf(centre, [at(1, 300, 200)]), null);
+	});
+});
+
+describe("spreadAngles", () => {
+	const TAU = Math.PI * 2;
+	const norm = (a: number) => ((a % TAU) + TAU) % TAU;
+	const gaps = (angles: number[]) => {
+		const s = angles.map(norm).sort((a, b) => a - b);
+		return s.map((a, i) => norm((s[(i + 1) % s.length] ?? a) - a) || TAU);
+	};
+	// Bunched at the top and bottom, like the real portrait's areas.
+	const bunched = [-1.7, -1.5, -1.3, -1.1, 0.2, 1.2, 1.4, 1.6, 1.8, 2.9];
+
+	it("leaves the angles alone at amount 0", () => {
+		spreadAngles(bunched, 0).forEach((a, i) => {
+			assert.ok(Math.abs(norm(a) - norm(bunched[i])) < 1e-9);
+		});
+	});
+
+	it("spaces them evenly at amount 1, keeping their order", () => {
+		const out = spreadAngles(bunched, 1);
+		for (const g of gaps(out))
+			assert.ok(Math.abs(g - TAU / bunched.length) < 1e-9, `gap ${g}`);
+		// Cyclic order: sort by angle, then rotate so the list starts at name 0.
+		const order = (xs: number[]) => {
+			const o = xs
+				.map((a, k) => ({ a: norm(a), k }))
+				.sort((p, q) => p.a - q.a)
+				.map((p) => p.k);
+			const z = o.indexOf(0);
+			return [...o.slice(z), ...o.slice(0, z)];
+		};
+		assert.deepEqual(order(out), order(bunched));
+	});
+
+	it("part way: each moves towards its slot and the tightest gap widens", () => {
+		const half = spreadAngles(bunched, 0.5);
+		const full = spreadAngles(bunched, 1);
+		half.forEach((a, i) => {
+			const toSlot = Math.atan2(
+				Math.sin(full[i] - bunched[i]),
+				Math.cos(full[i] - bunched[i]),
+			);
+			const moved = Math.atan2(
+				Math.sin(a - bunched[i]),
+				Math.cos(a - bunched[i]),
+			);
+			assert.ok(Math.abs(moved - toSlot / 2) < 1e-9, `name ${i}`);
+		});
+		assert.ok(Math.min(...gaps(half)) > Math.min(...gaps(bunched)));
 	});
 });

@@ -502,3 +502,31 @@ export function orbitOf(
 	}
 	return { a, b };
 }
+
+/**
+ * Move each angle `amount` (0..1) of the way towards an evenly spaced slot,
+ * keeping their order around the circle: 0 leaves them at their areas, 1
+ * spaces them evenly. The slots are rotated to sit as close as possible to
+ * the original angles.
+ */
+export function spreadAngles(angles: number[], amount: number): number[] {
+	const n = angles.length;
+	if (n < 2 || amount === 0) return [...angles];
+	const step = (Math.PI * 2) / n;
+	const order = angles
+		.map((a, i) => ({ a: Math.atan2(Math.sin(a), Math.cos(a)), i }))
+		.sort((p, q) => p.a - q.a);
+	// Best rotation of the slots: circular mean of (angle - k * step).
+	let s = 0;
+	let c = 0;
+	order.forEach(({ a }, k) => {
+		s += Math.sin(a - k * step);
+		c += Math.cos(a - k * step);
+	});
+	const start = Math.atan2(s, c);
+	const out = [...angles];
+	order.forEach(({ a, i }, k) => {
+		out[i] = a + amount * wrap(start + k * step - a);
+	});
+	return out;
+}
