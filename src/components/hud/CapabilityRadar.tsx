@@ -74,7 +74,10 @@ export function CapabilityRadar({
 			spoke: pointAt(angle, R),
 			labelPos: pointAt(angle, LABEL_R),
 			// Anchor/baseline keep labels off the spokes at every clock position.
-			anchor: cos > 0.25 ? "start" : cos < -0.25 ? "end" : "middle",
+			anchor: (cos > 0.25 ? "start" : cos < -0.25 ? "end" : "middle") as
+				| "start"
+				| "end"
+				| "middle",
 			dy: sin < -0.3 ? -1 : sin > 0.3 ? 6.5 : 2.5,
 		};
 	});
