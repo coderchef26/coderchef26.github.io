@@ -5,6 +5,12 @@ import {
 	type Cell,
 	cellsOf,
 	cutOut,
+	hitZone,
+	placeNames,
+	project,
+	type Rect,
+	specular,
+	surfaceOf,
 } from "../src/lib/portrait/portrait-core.ts";
 
 const N = 12;
@@ -130,5 +136,183 @@ describe("zones", () => {
 					`cell (${c.x}, ${c.y}) is closer to another centroid`,
 				);
 		});
+	});
+});
+
+type Pt = { x: number; y: number };
+
+/** Every integer point inside the ellipse with radii (rx, ry) about c. */
+function solidEllipse(c: Pt, rx: number, ry: number): Pt[] {
+	const pts: Pt[] = [];
+	for (let y = Math.ceil(c.y - ry); y <= c.y + ry; y++)
+		for (let x = Math.ceil(c.x - rx); x <= c.x + rx; x++)
+			if (((x - c.x) / rx) ** 2 + ((y - c.y) / ry) ** 2 <= 1)
+				pts.push({ x, y });
+	return pts;
+}
+
+/** n anchors evenly around the ellipse (rx, ry) about c. */
+function ring(c: Pt, rx: number, ry: number, n: number): Pt[] {
+	return Array.from({ length: n }, (_, i) => {
+		const t = (i / n) * Math.PI * 2 - Math.PI / 2;
+		return { x: c.x + rx * Math.cos(t), y: c.y + ry * Math.sin(t) };
+	});
+}
+
+const intersects = (a: Rect, b: Rect) =>
+	a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const contains = (r: Rect, p: Pt) =>
+	p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+const centreOf = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+function assertClearLayout(
+	rects: Rect[],
+	solid: Pt[],
+	bounds: { w: number; h: number },
+	keepOut: Rect[],
+) {
+	for (let i = 0; i < rects.length; i++)
+		for (let j = i + 1; j < rects.length; j++)
+			assert.ok(!intersects(rects[i], rects[j]), `names ${i} and ${j} overlap`);
+	rects.forEach((r, i) => {
+		assert.ok(
+			!solid.some((p) => contains(r, p)),
+			`name ${i} sits on the portrait`,
+		);
+		assert.ok(
+			!keepOut.some((k) => intersects(r, k)),
+			`name ${i} hits a keep-out area`,
+		);
+		assert.ok(
+			r.x >= 0 && r.y >= 0 && r.x + r.w <= bounds.w && r.y + r.h <= bounds.h,
+			`name ${i} is off screen: ${JSON.stringify(r)}`,
+		);
+	});
+}
+
+const WIDE = (() => {
+	const centre = { x: 500, y: 400 };
+	return {
+		centre,
+		anchors: ring(centre, 100, 200, 10),
+		sizes: Array.from({ length: 10 }, () => ({ w: 110, h: 28 })),
+		solid: solidEllipse(centre, 150, 250),
+		bounds: { w: 1000, h: 800 },
+		gap: 16,
+		keepOut: [{ x: 300, y: 760, w: 400, h: 40 }],
+	};
+})();
+
+const angle = (c: Pt, p: Pt) => Math.atan2(p.y - c.y, p.x - c.x);
+const angleDiff = (a: number, b: number) =>
+	Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+describe("geometry", () => {
+	const view = { cx: 100, cy: 50, cell: 10 };
+
+	it("project with no tilt is a plain scale about the centre", () => {
+		const p = project(2, -3, 0, { x: 0, y: 0 }, view);
+		assert.ok(Math.abs(p.x - 120) < 1e-9, `x ${p.x}`);
+		assert.ok(Math.abs(p.y - 20) < 1e-9, `y ${p.y}`);
+		assert.ok(Math.abs(p.scale - 1) < 1e-9, `scale ${p.scale}`);
+	});
+
+	it("tilting right brings positive-depth points right", () => {
+		assert.ok(project(0, 0, 10, { x: 1, y: 0 }, view).x > view.cx);
+	});
+
+	it("specular peaks when the normal faces the half vector", () => {
+		const tilt = { x: 0.4, y: -0.3 };
+		const [hx, hy, hz] = [0.9 * tilt.x, 0.9 * tilt.y, 2];
+		const len = Math.hypot(hx, hy, hz);
+		const peak = specular({ nx: hx / len, ny: hy / len, nz: hz / len }, tilt);
+		assert.ok(Math.abs(peak - 1) <= 0.001, `peak ${peak}`);
+		assert.equal(specular({ nx: 0, ny: 0, nz: -1 }, tilt), 0);
+	});
+
+	it("surfaceOf domes the face and faces the normal outward", () => {
+		const centre = surfaceOf({ x: 59, y: 36, r: 0, g: 0, b: 0 }, 100, 100);
+		const edge = surfaceOf({ x: 95, y: 36, r: 0, g: 0, b: 0 }, 100, 100);
+		assert.ok(Math.abs(centre.z - 9) < 1e-9, `centre z ${centre.z}`);
+		assert.ok(edge.z < centre.z);
+		assert.ok(Math.abs(centre.nz - 1) < 1e-9);
+		assert.ok(edge.nx > 0);
+	});
+
+	it("hitZone returns -1 beyond maxDist", () => {
+		const points = [
+			{ x: 0, y: 0, zone: 3 },
+			{ x: 10, y: 0, zone: 7 },
+		];
+		assert.equal(hitZone(points, 1, 0, 5), 3);
+		assert.equal(hitZone(points, 9, 0, 5), 7);
+		assert.equal(hitZone(points, 50, 50, 5), -1);
+	});
+
+	it("placeNames: no overlaps, nothing on the portrait, inside bounds", () => {
+		const rects = placeNames(WIDE);
+		assert.equal(rects.length, 10);
+		assertClearLayout(rects, WIDE.solid, WIDE.bounds, WIDE.keepOut);
+	});
+
+	it("placeNames puts every name on one ellipse", () => {
+		const rects = placeNames(WIDE);
+		const c = rects.map(centreOf);
+		// Least-squares fit of x^2/a^2 + y^2/b^2 = 1 about the centre through every name.
+		const rel = c.map((p) => ({
+			x: p.x - WIDE.centre.x,
+			y: p.y - WIDE.centre.y,
+		}));
+		let [sxx, sxy, syy, sx, sy] = [0, 0, 0, 0, 0];
+		for (const r of rel) {
+			const [X, Y] = [r.x ** 2, r.y ** 2];
+			sxx += X * X;
+			sxy += X * Y;
+			syy += Y * Y;
+			sx += X;
+			sy += Y;
+		}
+		const det = sxx * syy - sxy * sxy;
+		const a = 1 / Math.sqrt((sx * syy - sy * sxy) / det);
+		const b = 1 / Math.sqrt((sy * sxx - sx * sxy) / det);
+		rel.forEach((r, i) => {
+			// Distance from the ellipse along the ray from the centre.
+			const t = Math.hypot(r.x, r.y);
+			const onRing = 1 / Math.sqrt((r.x / t / a) ** 2 + (r.y / t / b) ** 2);
+			assert.ok(
+				Math.abs(t - onRing) <= 1,
+				`name ${i} is ${(t - onRing).toFixed(2)} px off the ring`,
+			);
+		});
+	});
+
+	it("placeNames keeps each name on its anchor's side", () => {
+		const rects = placeNames(WIDE);
+		rects.forEach((r, i) => {
+			const d = angleDiff(
+				angle(WIDE.centre, centreOf(r)),
+				angle(WIDE.centre, WIDE.anchors[i]),
+			);
+			assert.ok(
+				d <= Math.PI / 3,
+				`name ${i} is ${((d * 180) / Math.PI).toFixed(1)} deg from its area`,
+			);
+		});
+	});
+
+	it("placeNames fits a narrow screen", () => {
+		const centre = { x: 180, y: 330 };
+		const input = {
+			centre,
+			anchors: ring(centre, 70, 140, 10),
+			sizes: Array.from({ length: 10 }, () => ({ w: 96, h: 26 })),
+			solid: solidEllipse(centre, 110, 180),
+			bounds: { w: 360, h: 740 },
+			gap: 16,
+			keepOut: [{ x: 40, y: 710, w: 280, h: 30 }],
+		};
+		const rects = placeNames(input);
+		assert.equal(rects.length, 10);
+		assertClearLayout(rects, input.solid, input.bounds, input.keepOut);
 	});
 });

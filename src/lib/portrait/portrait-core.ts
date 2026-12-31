@@ -202,3 +202,263 @@ export function assignZones(
 		centroids: order.map(({ x, y }) => ({ x, y })),
 	};
 }
+
+/** Pointer tilt, each axis -1..1. */
+export interface Tilt {
+	x: number;
+	y: number;
+}
+
+/** Screen centre and block size in px. */
+export interface View {
+	cx: number;
+	cy: number;
+	cell: number;
+}
+
+/** Top-left corner plus size, in px. */
+export interface Rect {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+}
+
+type Point = { x: number; y: number };
+
+function normalise(x: number, y: number, z: number) {
+	const len = Math.hypot(x, y, z) || 1;
+	return { nx: x / len, ny: y / len, nz: z / len };
+}
+
+/** Depth and surface normal of a cell: a dome over the head plus brightness relief. */
+export function surfaceOf(
+	cell: Cell,
+	cols: number,
+	rows: number,
+): { z: number; nx: number; ny: number; nz: number } {
+	const du = (cell.x - 0.59 * cols) / (0.45 * cols);
+	const dv = (cell.y - 0.36 * rows) / (0.5 * rows);
+	const lum = (0.2126 * cell.r + 0.7152 * cell.g + 0.0722 * cell.b) / 255;
+	const z = 9 * Math.max(0, 1 - du * du - dv * dv) + 3 * lum;
+	return { z, ...normalise(1.8 * du, 1.8 * dv, 1) };
+}
+
+const PERSPECTIVE = 140;
+
+/** Rotate a grid point (u, v relative to the grid centre, depth z) by the tilt and project it. */
+export function project(
+	u: number,
+	v: number,
+	z: number,
+	tilt: Tilt,
+	view: View,
+): { x: number; y: number; scale: number; depth: number } {
+	const ay = 0.55 * tilt.x;
+	const ax = -0.4 * tilt.y;
+	const x1 = u * Math.cos(ay) + z * Math.sin(ay);
+	const z1 = -u * Math.sin(ay) + z * Math.cos(ay);
+	const y2 = v * Math.cos(ax) - z1 * Math.sin(ax);
+	const depth = v * Math.sin(ax) + z1 * Math.cos(ax);
+	const scale = PERSPECTIVE / (PERSPECTIVE - depth);
+	return {
+		x: view.cx + x1 * view.cell * scale,
+		y: view.cy + y2 * view.cell * scale,
+		scale,
+		depth,
+	};
+}
+
+/** Blinn-Phong highlight for a light that follows the tilt. 0..1. */
+export function specular(
+	n: { nx: number; ny: number; nz: number },
+	tilt: Tilt,
+): number {
+	const h = normalise(0.9 * tilt.x, 0.9 * tilt.y, 2);
+	const dot = n.nx * h.nx + n.ny * h.ny + n.nz * h.nz;
+	return dot <= 0 ? 0 : Math.min(1, dot ** 28);
+}
+
+/** Zone of the point nearest (px, py) within maxDist, else -1. */
+export function hitZone(
+	points: { x: number; y: number; zone: number }[],
+	px: number,
+	py: number,
+	maxDist: number,
+): number {
+	let zone = -1;
+	let best = maxDist * maxDist;
+	for (const p of points) {
+		const d = (p.x - px) ** 2 + (p.y - py) ** 2;
+		if (d <= best) {
+			best = d;
+			zone = p.zone;
+		}
+	}
+	return zone;
+}
+
+export interface PlaceNamesInput {
+	centre: Point;
+	/** Where each area is; name i goes on its area's side. */
+	anchors: Point[];
+	sizes: { w: number; h: number }[];
+	/** Screen points the portrait covers; names never sit on them. */
+	solid: Point[];
+	bounds: { w: number; h: number };
+	/** Clearance between a name and the portrait, and between names. */
+	gap: number;
+	/** Areas names must avoid, such as the hint line. */
+	keepOut: Rect[];
+}
+
+const overlaps = (a: Rect, b: Rect, pad = 0) =>
+	a.x - pad < b.x + b.w &&
+	b.x < a.x + a.w + pad &&
+	a.y - pad < b.y + b.h &&
+	b.y < a.y + a.h + pad;
+
+/** Largest turn, either way, from a name's own area to where it sits on the ring. */
+const MAX_TURN = (55 * Math.PI) / 180;
+const SPREAD_PASSES = 200;
+const SPREAD_STEP = 0.01;
+
+/**
+ * Place each name on one elliptical orbit around the portrait, at its area's
+ * angle, spread along the ring so none overlap. Where the ring cannot fit on
+ * screen (narrow phones), names stack in two columns at the screen edges.
+ */
+export function placeNames(input: PlaceNamesInput): Rect[] {
+	return placeOnRing(input) ?? placeInColumns(input);
+}
+
+function hitsSolid(r: Rect, solid: Point[], pad: number, box: Rect): boolean {
+	if (!overlaps(r, box, pad)) return false;
+	for (const p of solid)
+		if (
+			p.x >= r.x - pad &&
+			p.x <= r.x + r.w + pad &&
+			p.y >= r.y - pad &&
+			p.y <= r.y + r.h + pad
+		)
+			return true;
+	return false;
+}
+
+function boxOf(points: Point[]): Rect {
+	let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+	for (const p of points) {
+		x0 = Math.min(x0, p.x);
+		y0 = Math.min(y0, p.y);
+		x1 = Math.max(x1, p.x);
+		y1 = Math.max(y1, p.y);
+	}
+	return points.length
+		? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+		: { x: 0, y: 0, w: 0, h: 0 };
+}
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+function placeOnRing(input: PlaceNamesInput): Rect[] | null {
+	const { centre, anchors, sizes, solid, bounds, gap, keepOut } = input;
+	const n = anchors.length;
+	if (n === 0) return [];
+	const box = boxOf(solid);
+	const sx = Math.max(centre.x - box.x, box.x + box.w - centre.x);
+	const sy = Math.max(centre.y - box.y, box.y + box.h - centre.y);
+	const maxW = Math.max(...sizes.map((s) => s.w));
+	const maxH = Math.max(...sizes.map((s) => s.h));
+	const home = anchors.map((a) => Math.atan2(a.y - centre.y, a.x - centre.x));
+
+	for (let grow = 1; grow <= 2; grow += 0.05) {
+		const a = grow * sx + maxW / 2 + gap;
+		const b = grow * sy + maxH / 2 + gap;
+		const rectAt = (i: number, psi: number): Rect => {
+			const r = (a * b) / Math.hypot(b * Math.cos(psi), a * Math.sin(psi));
+			return {
+				x: centre.x + r * Math.cos(psi) - sizes[i].w / 2,
+				y: centre.y + r * Math.sin(psi) - sizes[i].h / 2,
+				w: sizes[i].w,
+				h: sizes[i].h,
+			};
+		};
+
+		// Spread along the ring: push overlapping neighbours apart, each kept
+		// within MAX_TURN of its own area.
+		const psi = [...home];
+		for (let pass = 0; pass < SPREAD_PASSES; pass++) {
+			let moved = false;
+			for (let i = 0; i < n; i++)
+				for (let j = i + 1; j < n; j++) {
+					if (!overlaps(rectAt(i, psi[i]), rectAt(j, psi[j]), gap / 2))
+						continue;
+					const dir = wrap(psi[j] - psi[i]) >= 0 ? 1 : -1;
+					psi[i] -= dir * SPREAD_STEP;
+					psi[j] += dir * SPREAD_STEP;
+					moved = true;
+				}
+			for (let i = 0; i < n; i++) {
+				const off = wrap(psi[i] - home[i]);
+				if (Math.abs(off) > MAX_TURN)
+					psi[i] = home[i] + Math.sign(off) * MAX_TURN;
+			}
+			if (!moved) break;
+		}
+
+		const rects = psi.map((p, i) => rectAt(i, p));
+		const offScreen = rects.some(
+			(r) => r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h,
+		);
+		if (offScreen) return null;
+		const clash = rects.some(
+			(r, i) =>
+				hitsSolid(r, solid, gap, box) ||
+				keepOut.some((k) => overlaps(r, k)) ||
+				rects.some((o, j) => j > i && overlaps(r, o)),
+		);
+		if (!clash) return rects;
+	}
+	return null;
+}
+
+/** Fallback: two columns at the screen edges, each name in the free slot nearest its area. */
+function placeInColumns(input: PlaceNamesInput): Rect[] {
+	const { anchors, sizes, solid, bounds, gap, keepOut } = input;
+	const box = boxOf(solid);
+	const maxH = Math.max(...sizes.map((s) => s.h));
+	const step = maxH + gap / 2;
+	const placed: Rect[] = [];
+	const out: Rect[] = new Array(anchors.length);
+	const order = anchors.map((a, i) => ({ ...a, i })).sort((p, q) => p.y - q.y);
+	for (const { x: ax, y: ay, i } of order) {
+		const { w, h } = sizes[i];
+		let best: Rect | null = null;
+		let bestD = Infinity;
+		for (let y = 0; y + h <= bounds.h; y += step)
+			for (const x of [0, bounds.w - w]) {
+				const r = { x, y, w, h };
+				if (
+					hitsSolid(r, solid, gap, box) ||
+					keepOut.some((k) => overlaps(r, k)) ||
+					placed.some((o) => overlaps(r, o, gap / 2))
+				)
+					continue;
+				const d = (x + w / 2 - ax) ** 2 + (y + h / 2 - ay) ** 2;
+				if (d < bestD) {
+					bestD = d;
+					best = r;
+				}
+			}
+		// No free slot left: keep the name on screen at its area's edge.
+		const r = best ?? {
+			x: ax < bounds.w / 2 ? 0 : bounds.w - w,
+			y: Math.min(Math.max(0, ay - h / 2), bounds.h - h),
+			w,
+			h,
+		};
+		placed.push(r);
+		out[i] = r;
+	}
+	return out;
+}
