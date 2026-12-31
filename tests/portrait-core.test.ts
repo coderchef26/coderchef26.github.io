@@ -9,6 +9,7 @@ import {
 	hitZone,
 	introAt,
 	orbitOf,
+	orderBySide,
 	placeNames,
 	project,
 	type Rect,
@@ -320,6 +321,53 @@ describe("geometry", () => {
 		assert.equal(rects.length, 10);
 		assertClearLayout(rects, input.solid, input.bounds, input.keepOut);
 	});
+
+	it("placeNames keeps each column in its areas' top-to-bottom order", () => {
+		// Too wide for a ring on 360 px; the jacket blocks the lower slots, so
+		// the lowest name can't sit beside its area.
+		const solid: Pt[] = [];
+		for (let x = 100; x <= 260; x += 4)
+			for (let y = 100; y <= 300; y += 4) solid.push({ x, y });
+		for (let x = 30; x <= 330; x += 4)
+			for (let y = 300; y <= 420; y += 4) solid.push({ x, y });
+		const anchors = [
+			{ x: 150, y: 200 },
+			{ x: 150, y: 210 },
+			{ x: 150, y: 220 },
+			{ x: 100, y: 400 },
+			{ x: 220, y: 150 },
+			{ x: 220, y: 250 },
+		];
+		const input = {
+			centre: { x: 180, y: 260 },
+			anchors,
+			sizes: anchors.map(() => ({ w: 70, h: 26 })),
+			solid,
+			bounds: { w: 360, h: 440 },
+			gap: 16,
+			keepOut: [],
+		};
+		const rects = placeNames(input);
+		assertClearLayout(rects, input.solid, input.bounds, input.keepOut);
+		for (const left of [true, false]) {
+			const side = rects
+				.map((r, i) => ({ r, i }))
+				.filter(({ r }) => (r.x === 0) === left);
+			const byName = [...side].sort((p, q) => p.r.y - q.r.y).map(({ i }) => i);
+			const byArea = [...side]
+				.sort((p, q) => anchors[p.i].y - anchors[q.i].y)
+				.map(({ i }) => i);
+			assert.deepEqual(byName, byArea, left ? "left column" : "right column");
+		}
+		// Every name stays on its area's side.
+		rects.forEach((r, i) => {
+			assert.equal(
+				r.x === 0,
+				anchors[i].x < 180,
+				`name ${i} on the wrong side`,
+			);
+		});
+	});
 });
 
 describe("orbit", () => {
@@ -442,5 +490,59 @@ describe("intro", () => {
 
 	it("introAt staggers blocks by seed", () => {
 		assert.ok(introAt(0.3, 0) > introAt(0.3, 0.9));
+	});
+});
+
+describe("orderBySide", () => {
+	const deg = (d: number) => (d * Math.PI) / 180;
+	const round = (a: number[]) => a.map((t) => Math.round((t * 180) / Math.PI));
+
+	it("orders names down a side by how high their areas sit", () => {
+		// Areas on a line from the chin to the jacket's bottom-left corner:
+		// education (near the middle), blog, contact (lowest, furthest out).
+		const areas = [
+			{ x: -4, y: 12 },
+			{ x: -23, y: 47 },
+			{ x: -50, y: 71 },
+		];
+		// By angle they spread to 107°, 130°, 146°: contact ends up highest.
+		const out = orderBySide([deg(107), deg(130), deg(146)], areas);
+		assert.deepEqual(round(out), [146, 130, 107]);
+	});
+
+	it("only swaps spots within a side, so the set of spots is kept", () => {
+		const areas = [
+			{ x: 40, y: -68 },
+			{ x: -12, y: -69 },
+			{ x: 1, y: 77 },
+			{ x: -50, y: 71 },
+			{ x: 46, y: 75 },
+		];
+		const angles = [deg(298), deg(266), deg(80), deg(146), deg(52)];
+		const out = orderBySide(angles, areas);
+		assert.deepEqual(
+			[...round(out)].sort((a, b) => a - b),
+			[...round(angles)].sort((a, b) => a - b),
+		);
+		out.forEach((t, i) => {
+			assert.equal(
+				Math.cos(t) < 0,
+				Math.cos(angles[i]) < 0,
+				`name ${i} changed side`,
+			);
+		});
+	});
+
+	it("leaves names alone when they already match their areas", () => {
+		// Right side, top to bottom: experience, skills, about, sponsor, azmara.
+		const areas = [
+			{ x: 40, y: -68 },
+			{ x: 39, y: -14 },
+			{ x: 39, y: 36 },
+			{ x: 46, y: 75 },
+			{ x: 1, y: 77 },
+		];
+		const angles = [deg(298), deg(332), deg(35), deg(52), deg(80)];
+		assert.deepEqual(round(orderBySide(angles, areas)), round(angles));
 	});
 });
