@@ -5,7 +5,9 @@ import {
 	type Cell,
 	cellsOf,
 	cutOut,
+	edgeStart,
 	hitZone,
+	introAt,
 	orbitOf,
 	placeNames,
 	project,
@@ -397,5 +399,48 @@ describe("spreadAngles", () => {
 			assert.ok(Math.abs(moved - toSlot / 2) < 1e-9, `name ${i}`);
 		});
 		assert.ok(Math.min(...gaps(half)) > Math.min(...gaps(bunched)));
+	});
+});
+
+describe("intro", () => {
+	const box = { x: -20, y: -60, w: 400, h: 800 };
+	const onPerimeter = (p: Pt) => {
+		const left = Math.abs(p.x - box.x) < 1e-9;
+		const right = Math.abs(p.x - (box.x + box.w)) < 1e-9;
+		const top = Math.abs(p.y - box.y) < 1e-9;
+		const bottom = Math.abs(p.y - (box.y + box.h)) < 1e-9;
+		const inX = p.x >= box.x - 1e-9 && p.x <= box.x + box.w + 1e-9;
+		const inY = p.y >= box.y - 1e-9 && p.y <= box.y + box.h + 1e-9;
+		return ((left || right) && inY) || ((top || bottom) && inX);
+	};
+
+	it("edgeStart puts every block on the screen edge, from all four sides", () => {
+		const sides = new Set<string>();
+		for (let i = 0; i < 400; i++) {
+			const p = edgeStart(i / 400, ((i * 37) % 400) / 400, box);
+			assert.ok(onPerimeter(p), `(${p.x}, ${p.y}) is not on the edge`);
+			if (p.y === box.y) sides.add("top");
+			if (p.x === box.x + box.w) sides.add("right");
+			if (p.y === box.y + box.h) sides.add("bottom");
+			if (p.x === box.x) sides.add("left");
+		}
+		assert.equal(sides.size, 4);
+	});
+
+	it("introAt runs 0 to 1, never backwards, and is done by INTRO_END", () => {
+		for (const seed of [0, 0.3, 0.99]) {
+			assert.equal(introAt(0, seed), 0);
+			let last = 0;
+			for (let t = 0; t <= 3; t += 0.05) {
+				const k = introAt(t, seed);
+				assert.ok(k >= last - 1e-12 && k <= 1, `seed ${seed} t ${t}: ${k}`);
+				last = k;
+			}
+			assert.equal(introAt(1.6, seed), 1);
+		}
+	});
+
+	it("introAt staggers blocks by seed", () => {
+		assert.ok(introAt(0.3, 0) > introAt(0.3, 0.9));
 	});
 });

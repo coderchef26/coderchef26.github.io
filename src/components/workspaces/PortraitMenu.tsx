@@ -6,7 +6,10 @@ import { ViewTransitionLink } from "@/components/motion/ViewTransitionLink";
 import {
 	assignZones,
 	cellsOf,
+	edgeStart,
 	hitZone,
+	INTRO_END,
+	introAt,
 	orbitOf,
 	placeNames,
 	project,
@@ -70,6 +73,9 @@ interface Block {
 	s: number;
 	/** Settled (not streaming) screen position, for hit-testing. */
 	hit: { x: number; y: number; zone: number };
+	/** Intro start point on the screen edge. */
+	ox: number;
+	oy: number;
 }
 
 /** A block's colour with a fixed random shade, so neighbours read as separate tiles. */
@@ -110,6 +116,11 @@ function startPortrait(h: EngineHooks): Engine {
 	let active = -1;
 	let tilt: Tilt = { x: 0, y: 0 };
 	let snap = true;
+	/** Intro: blocks fly in from the screen edges, then the names show. */
+	let intro = false;
+	let introStart = -1;
+	let introDone = false;
+	let introTimer = 0;
 	let raf = 0;
 	let running = false;
 	let visible = !document.hidden;
@@ -238,6 +249,7 @@ function startPortrait(h: EngineHooks): Engine {
 		raf = 0;
 		if (!ctx || !loaded) return;
 		const t = (now - t0) / 1000;
+		if (intro && introStart < 0) introStart = t;
 		ctx.clearRect(0, 0, W, H);
 
 		const tl = reduced ? { x: 0, y: 0 } : tilt;
@@ -272,12 +284,20 @@ function startPortrait(h: EngineHooks): Engine {
 				tx += Math.sin(t * 0.9 + b.seed * 6.28) * 0.6;
 				ty += Math.cos(t * 0.7 + b.seed * 6.28) * 0.6;
 			}
-			b.sx += (tx - b.sx) * ease;
-			b.sy += (ty - b.sy) * ease;
-			b.s += (ts - b.s) * ease;
+			if (intro) {
+				const k = introAt(t - introStart, b.seed);
+				b.sx = b.ox + (tx - b.ox) * k;
+				b.sy = b.oy + (ty - b.oy) * k;
+				b.s = ts;
+			} else {
+				b.sx += (tx - b.sx) * ease;
+				b.sy += (ty - b.sy) * ease;
+				b.s += (ts - b.s) * ease;
+			}
 			draw.push({ depth: q.depth, b, rgb, alpha });
 		}
 		snap = false;
+		if (intro && t - introStart >= INTRO_END) finishIntro();
 		draw.sort((p, q) => p.depth - q.depth);
 
 		for (const { b, rgb, alpha } of draw) {
@@ -317,6 +337,14 @@ function startPortrait(h: EngineHooks): Engine {
 	}
 	function redraw() {
 		if (!running && loaded && !raf) raf = requestAnimationFrame(frame);
+	}
+
+	function finishIntro() {
+		intro = false;
+		if (introDone) return;
+		introDone = true;
+		window.clearTimeout(introTimer);
+		h.onReady();
 	}
 
 	function setActive(zone: number) {
@@ -445,12 +473,33 @@ function startPortrait(h: EngineHooks): Engine {
 				sy: 0,
 				s: 0,
 				hit: { x: 0, y: 0, zone },
+				ox: 0,
+				oy: 0,
 			};
 		});
 		hits = blocks.map((b) => b.hit);
 		loaded = true;
 		layout();
-		h.onReady();
+		if (!reduced && visible && onScreen) {
+			// Fly in from every edge of the screen, then show the names.
+			const r = host.getBoundingClientRect();
+			const screen = {
+				x: -r.left,
+				y: -r.top,
+				w: window.innerWidth,
+				h: window.innerHeight,
+			};
+			for (const b of blocks) {
+				const p = edgeStart(Math.random(), Math.random(), screen);
+				b.ox = p.x;
+				b.oy = p.y;
+			}
+			intro = true;
+			// If the loop is held up (hidden tab), the names still show.
+			introTimer = window.setTimeout(finishIntro, INTRO_END * 1000 + 800);
+		} else {
+			finishIntro();
+		}
 		update();
 		redraw();
 	};
@@ -463,6 +512,7 @@ function startPortrait(h: EngineHooks): Engine {
 		destroy() {
 			running = false;
 			if (raf) cancelAnimationFrame(raf);
+			window.clearTimeout(introTimer);
 			img.onload = null;
 			img.onerror = null;
 			window.removeEventListener("pointermove", onWindowMove);

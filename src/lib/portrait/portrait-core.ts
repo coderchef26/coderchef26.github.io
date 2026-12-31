@@ -530,3 +530,33 @@ export function spreadAngles(angles: number[], amount: number): number[] {
 	});
 	return out;
 }
+
+/** Intro: blocks start moving over the first INTRO_STAGGER s (by seed), each for INTRO_MOVE s. */
+export const INTRO_STAGGER = 0.5;
+export const INTRO_MOVE = 1;
+/** Seconds until every block has arrived; the names show after this. */
+export const INTRO_END = INTRO_STAGGER + INTRO_MOVE;
+
+/**
+ * A start point on the edge of `box` (the screen, in canvas coordinates):
+ * `r` (0..1) picks the side, weighted by length, `q` (0..1) the place along it.
+ */
+export function edgeStart(
+	r: number,
+	q: number,
+	box: Rect,
+): { x: number; y: number } {
+	const { x, y, w, h } = box;
+	const per = 2 * (w + h);
+	const d = r * per;
+	if (d < w) return { x: x + q * w, y };
+	if (d < w + h) return { x: x + w, y: y + q * h };
+	if (d < 2 * w + h) return { x: x + q * w, y: y + h };
+	return { x, y: y + q * h };
+}
+
+/** How far (0..1, eased out) a block with `seed` is through the intro at `t` seconds. */
+export function introAt(t: number, seed: number): number {
+	const k = Math.max(0, Math.min(1, (t - seed * INTRO_STAGGER) / INTRO_MOVE));
+	return 1 - (1 - k) ** 3;
+}
