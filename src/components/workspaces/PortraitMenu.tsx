@@ -40,6 +40,10 @@ const ANCHOR_DEPTH = 12;
 const STREAM_SHARE = 0.45;
 const STAY_ON_STREAM_PX = 70;
 const CYAN: [number, number, number] = [0, 212, 255];
+/** Texture: each block's shade varies by up to this much (fixed per block). */
+const GRAIN = 0.1;
+/** Texture: shadow along each block's bottom edge, height share and strength. */
+const BEVEL = { share: 0.2, alpha: 0.28 };
 /** Layout keeps names clear of the portrait at every extreme of the tilt. */
 const LAYOUT_TILTS: Tilt[] = [-1, 0, 1].flatMap((x) =>
 	[-1, 0, 1].map((y) => ({ x, y })),
@@ -66,6 +70,12 @@ interface Block {
 	s: number;
 	/** Settled (not streaming) screen position, for hit-testing. */
 	hit: { x: number; y: number; zone: number };
+}
+
+/** A block's colour with a fixed random shade, so neighbours read as separate tiles. */
+function grainy(r: number, g: number, b: number): [number, number, number] {
+	const k = 1 - GRAIN + Math.random() * GRAIN * 2;
+	return [Math.min(255, r * k), Math.min(255, g * k), Math.min(255, b * k)];
 }
 
 interface Engine {
@@ -277,6 +287,9 @@ function startPortrait(h: EngineHooks): Engine {
 			ctx.fillStyle = `rgb(${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0})`;
 			ctx.fillRect(x0, y0, b.s, b.s);
 			if (b.s < 2) continue;
+			ctx.fillStyle = "#000";
+			ctx.globalAlpha = alpha * BEVEL.alpha;
+			ctx.fillRect(x0, y0 + b.s * (1 - BEVEL.share), b.s, b.s * BEVEL.share);
 			const spec = specular(b, tl);
 			ctx.fillStyle = "#fff";
 			ctx.globalAlpha = alpha * (0.1 + 0.55 * spec);
@@ -427,7 +440,7 @@ function startPortrait(h: EngineHooks): Engine {
 				...s,
 				zone,
 				seed: Math.random(),
-				rgb: [c.r, c.g, c.b],
+				rgb: grainy(c.r, c.g, c.b),
 				sx: 0,
 				sy: 0,
 				s: 0,
