@@ -1,9 +1,9 @@
 /**
- * Atlas Console — deterministic command engine.
+ * Azmara Console — deterministic command engine.
  *
  * Pure functions only: no React, no DOM, no network, no LLM. Every
  * answer is assembled from the `ConsoleKnowledge` snapshot that the
- * `/atlas` server route builds from `@/lib/content/provider`, so the
+ * `/azmara` server route builds from `@/lib/content/provider`, so the
  * console can never say anything the rest of the OS doesn't already
  * assert. (The legacy assistant this replaces answered from
  * `mockData.ts` fixtures — invented degrees and placeholder projects.)

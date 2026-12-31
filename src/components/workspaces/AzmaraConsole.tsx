@@ -23,7 +23,7 @@ const QUICK = ["help", "whoami", "projects", "experience", "skills", "contact"];
 type Row = ConsoleLine & { id: number; batch: number };
 
 /**
- * Atlas — command console workspace (plan §4, ATLAS tile; Phase 8).
+ * Azmara — command console workspace (plan §4, ATLAS tile; Phase 8; renamed 31 Dec 2026).
  *
  * Replaces the legacy `/atlas` page (AtlasProvider + AzmaraEffects + a
  * speech-driven assistant answering from mock fixtures). This one is a
@@ -34,7 +34,7 @@ type Row = ConsoleLine & { id: number; batch: number };
  * (CSS `--row-i`, 40ms/row, transform/opacity only, off under reduced
  * motion). No rAF, no per-frame state.
  */
-export function AtlasConsole({ kb }: { kb: ConsoleKnowledge }) {
+export function AzmaraConsole({ kb }: { kb: ConsoleKnowledge }) {
 	const router = useRouter();
 	const nextId = useRef(0);
 	const batch = useRef(0);
@@ -44,7 +44,7 @@ export function AtlasConsole({ kb }: { kb: ConsoleKnowledge }) {
 
 	const boot = useMemo<ConsoleLine[]>(
 		() => [
-			{ kind: "sys", text: "ATLAS CONSOLE · session open" },
+			{ kind: "sys", text: "AZMARA CONSOLE · session open" },
 			{
 				kind: "out",
 				head: "INDEX",
@@ -158,7 +158,7 @@ export function AtlasConsole({ kb }: { kb: ConsoleKnowledge }) {
 		<Workspace>
 			<Rise>
 				<DisplayTitle eyebrow="Command Console" as="h1">
-					Atlas
+					Azmara
 				</DisplayTitle>
 			</Rise>
 
@@ -168,7 +168,7 @@ export function AtlasConsole({ kb }: { kb: ConsoleKnowledge }) {
 						{/* biome-ignore lint/a11y/useKeyWithClickEvents: convenience focus; the input is reachable by keyboard */}
 						<div
 							ref={logRef}
-							className="hud-well atlas-log"
+							className="hud-well azmara-log"
 							role="log"
 							aria-live="polite"
 							aria-label="Console output"
@@ -177,7 +177,7 @@ export function AtlasConsole({ kb }: { kb: ConsoleKnowledge }) {
 							{withIndex.map(({ row, i }) => (
 								<div
 									key={row.id}
-									className="hud-well-row atlas-line"
+									className="hud-well-row azmara-line"
 									data-kind={row.kind}
 									style={{ "--row-i": i } as React.CSSProperties}
 								>
@@ -203,18 +203,18 @@ export function AtlasConsole({ kb }: { kb: ConsoleKnowledge }) {
 						</div>
 
 						<form
-							className="atlas-prompt"
+							className="azmara-prompt"
 							onSubmit={(e) => {
 								e.preventDefault();
 								execute(value);
 							}}
 						>
-							<span className="atlas-caret" aria-hidden="true">
+							<span className="azmara-caret" aria-hidden="true">
 								›
 							</span>
 							<input
 								ref={inputRef}
-								className="atlas-input"
+								className="azmara-input"
 								value={value}
 								onChange={(e) => {
 									setValue(e.target.value);
@@ -244,12 +244,12 @@ export function AtlasConsole({ kb }: { kb: ConsoleKnowledge }) {
 				<div className="grid content-start gap-[var(--space-4)]">
 					<Rise>
 						<Panel eyebrow="Shortcuts" title="Quick commands">
-							<div className="atlas-chips">
+							<div className="azmara-chips">
 								{QUICK.map((cmd) => (
 									<button
 										key={cmd}
 										type="button"
-										className="atlas-chip"
+										className="azmara-chip"
 										onClick={() => execute(cmd)}
 									>
 										{cmd}

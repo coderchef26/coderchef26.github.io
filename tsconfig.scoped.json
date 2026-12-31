@@ -23,7 +23,7 @@
 		"src/app/skills/page.tsx",
 		"src/app/education/page.tsx",
 		"src/app/about/page.tsx",
-		"src/app/atlas/page.tsx",
+		"src/app/azmara/page.tsx",
 		"src/app/projects/**/*.tsx",
 		"src/app/blog/**/*.tsx",
 		"src/app/unsubscribe/**/*.tsx",

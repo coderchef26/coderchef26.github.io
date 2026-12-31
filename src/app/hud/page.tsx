@@ -106,8 +106,8 @@ export default function HudDemoPage() {
 						icon={<FileText strokeWidth={1.25} className="h-10 w-10" />}
 					/>
 					<Tile
-						href="/atlas"
-						label="Atlas"
+						href="/azmara"
+						label="Azmara"
 						icon={<Sparkles strokeWidth={1.25} className="h-10 w-10" />}
 					/>
 				</div>

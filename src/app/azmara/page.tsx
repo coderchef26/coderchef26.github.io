@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AtlasConsole } from "@/components/workspaces/AtlasConsole";
+import { AzmaraConsole } from "@/components/workspaces/AzmaraConsole";
 import type { ConsoleKnowledge } from "@/lib/console/engine";
 import {
 	getEducation,
@@ -12,17 +12,17 @@ import {
 import { NAV_ITEMS } from "@/lib/nav";
 
 export const metadata: Metadata = {
-	title: "Atlas — Command Console | Alshafaraz Gazi",
+	title: "Azmara — Command Console | Alshafaraz Gazi",
 	description:
 		"Query Alshafaraz Gazi's projects, career log and capability matrix from a command-line console, or ask in plain English.",
 };
 
 /**
- * /atlas — server shell for the Atlas command console (Phase 8).
+ * /azmara — server shell for the Azmara command console (Phase 8).
  * Builds one serializable knowledge snapshot from the content provider
  * and hands it to the client island; the island never imports data.
  */
-export default async function AtlasPage() {
+export default async function AzmaraPage() {
 	const [profile, projects, experience, domains, skills, education] =
 		await Promise.all([
 			getProfile(),
@@ -44,5 +44,5 @@ export default async function AtlasPage() {
 		routes: NAV_ITEMS.map(({ href, label }) => ({ href, label })),
 	};
 
-	return <AtlasConsole kb={kb} />;
+	return <AzmaraConsole kb={kb} />;
 }

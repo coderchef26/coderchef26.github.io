@@ -31,7 +31,7 @@ export const NAV_ITEMS: NavItem[] = [
 	{ href: "/blog", label: "Blog", icon: Rss },
 	{ href: "/contact", label: "Contact", icon: Mail },
 	{ href: "/sponsor", label: "Sponsor", icon: HandHeart },
-	{ href: "/atlas", label: "Atlas", icon: Sparkles },
+	{ href: "/azmara", label: "Azmara", icon: Sparkles },
 ];
 
 /** Grid tiles = everything except Home itself. */
