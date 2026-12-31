@@ -350,6 +350,8 @@ function startPortrait(h: EngineHooks): Engine {
 	function setActive(zone: number) {
 		if (zone === active) return;
 		active = zone;
+		// A click on the canvas opens the lit area, so show that it's clickable.
+		canvas.style.cursor = zone >= 0 ? "pointer" : "";
 		h.onActive(zone);
 		redraw();
 	}
