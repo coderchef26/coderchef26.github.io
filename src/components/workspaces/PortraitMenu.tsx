@@ -44,6 +44,8 @@ const LAYOUT_TILTS: Tilt[] = [-1, 0, 1].flatMap((x) =>
 	[-1, 0, 1].map((y) => ({ x, y })),
 );
 const AVOID_SELECTOR = ".home-strip";
+/** Portrait sizes to try, largest first, for the names to fit on the orbit. */
+const RING_SCALES = [1, 0.9, 0.8, 0.7, 0.6];
 
 interface Block {
 	u: number;
@@ -150,38 +152,49 @@ function startPortrait(h: EngineHooks): Engine {
 			if (r.x < W && r.x + r.w > 0 && r.y < H && r.y + r.h > 0) keepOut.push(r);
 		}
 
-		let anchors: { x: number; y: number }[];
-		let solid: { x: number; y: number }[] = [];
-		if (loaded) {
-			anchors = centroids.map((_, i) => anchorOf(i, { x: 0, y: 0 }));
-			for (const t of LAYOUT_TILTS)
-				for (const b of blocks) solid.push(project(b.u, b.v, b.z, t, view));
-		} else {
-			// No image: keep the names off where the portrait would be.
-			const pw = g.cols * cell;
-			const ph = g.rows * cell;
-			keepOut.push({
-				x: centre.x - pw / 2,
-				y: centre.y - ph / 2,
-				w: pw,
-				h: ph,
+		const attempt = (scale: number) => {
+			view = { ...view, cell: cell * scale };
+			const out: Rect[] = [...keepOut];
+			let anchors: { x: number; y: number }[];
+			const solid: { x: number; y: number }[] = [];
+			if (loaded) {
+				anchors = centroids.map((_, i) => anchorOf(i, { x: 0, y: 0 }));
+				for (const t of LAYOUT_TILTS)
+					for (const b of blocks) solid.push(project(b.u, b.v, b.z, t, view));
+			} else {
+				// No image: keep the names off where the portrait would be.
+				const pw = g.cols * view.cell;
+				const ph = g.rows * view.cell;
+				out.push({ x: centre.x - pw / 2, y: centre.y - ph / 2, w: pw, h: ph });
+				anchors = names.map((_, i) => {
+					const t = (i / names.length) * Math.PI * 2 - Math.PI / 2;
+					return { x: centre.x + Math.cos(t), y: centre.y + Math.sin(t) };
+				});
+			}
+			const placed = placeNames({
+				centre,
+				anchors,
+				sizes,
+				solid,
+				bounds: { w: W, h: H },
+				gap: GAP,
+				keepOut: out,
 			});
-			solid = [];
-			anchors = names.map((_, i) => {
-				const t = (i / names.length) * Math.PI * 2 - Math.PI / 2;
-				return { x: centre.x + Math.cos(t), y: centre.y + Math.sin(t) };
-			});
+			return { placed, ring: orbitOf(centre, placed) };
+		};
+		// Shrink the portrait until the names fit on the orbit; if they never
+		// do (narrow phones), keep it full size with the names in columns.
+		let best = null as ReturnType<typeof attempt> | null;
+		for (const scale of RING_SCALES) {
+			const tried = attempt(scale);
+			if (tried.ring) {
+				best = tried;
+				break;
+			}
 		}
-		rects = placeNames({
-			centre,
-			anchors,
-			sizes,
-			solid,
-			bounds: { w: W, h: H },
-			gap: GAP,
-			keepOut,
-		});
-		orbit = orbitOf(centre, rects);
+		best ??= attempt(1);
+		rects = best.placed;
+		orbit = best.ring;
 		snap = true;
 		h.onPlace(rects);
 	}
