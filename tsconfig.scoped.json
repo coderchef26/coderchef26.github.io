@@ -12,7 +12,6 @@
 	"extends": "./tsconfig.json",
 	"include": [
 		"next-env.d.ts",
-		"prismicio-types.d.ts",
 		"src/lib/content/**/*.ts",
 		"src/lib/nav.ts",
 		"src/lib/toast.ts",

@@ -52,6 +52,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+	metadataBase: new URL("https://coderchef26.dev"),
 	title: "Alshafaraz Gazi — Full-Stack Developer",
 	description:
 		"Portfolio of Alshafaraz Gazi: a futuristic command-center portfolio. React, Next.js, TypeScript, C#, and modern web engineering.",
@@ -71,17 +72,18 @@ export const metadata: Metadata = {
 	openGraph: {
 		type: "website",
 		locale: "en_US",
-		url: "https://coderchef26.github.io",
 		title: "Alshafaraz Gazi — Full-Stack Developer",
 		description:
 			"A command-center portfolio: projects, experience, skills and an AI assistant on one glass surface.",
 		siteName: "Alshafaraz Gazi Portfolio",
+		images: [{ url: "/og.jpg", width: 2400, height: 1259, alt: "CoderChef26" }],
 	},
 	twitter: {
 		card: "summary_large_image",
 		title: "Alshafaraz Gazi — Full-Stack Developer",
 		description:
 			"A command-center portfolio: projects, experience, skills and an AI assistant on one glass surface.",
+		images: ["/og.jpg"],
 	},
 	icons: {
 		icon: "/favicon/favicon.ico",

@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"scripts": {
-		"dev": "concurrently \"npm:next:dev\" \"npm:slicemachine\" \"npm:open-browser\" --names \"next,slicemachine,browser\" --prefix-colors blue,magenta,green",
+		"dev": "concurrently \"npm:next:dev\" \"npm:open-browser\" --names \"next,browser\" --prefix-colors blue,green",
 		"next:dev": "next dev -p 3005",
 		"open-browser": "wait-on http://localhost:3005 && node -e \"import('open').then(o => o.default('http://localhost:3005'))\"",
 		"build": "next build",
@@ -11,43 +11,29 @@
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"typecheck": "tsc --noEmit -p tsconfig.check.json && tsc --noEmit -p tests",
-		"slicemachine": "start-slicemachine",
 		"format": "biome format --write .",
 		"test": "node --test \"tests/**/*.test.ts\""
 	},
 	"dependencies": {
 		"@azmr/db-supabase": "^0.2.3",
-		"@mui/icons-material": "^9.6.0",
-		"@prismicio/client": "^7.24.1",
-		"@prismicio/next": "^2.4.0",
-		"@prismicio/react": "^3.6.0",
-		"@react-three/drei": "^10.7.9",
-		"@react-three/fiber": "^9.8.2",
 		"@supabase/supabase-js": "^2.121.0",
-		"clsx": "^2.1.1",
 		"framer-motion": "^12.43.0",
 		"lucide-react": "^1.97.0",
 		"marked": "^18.4.5",
 		"next": "^16.5.3",
 		"react": "^19.3.1",
-		"react-dom": "^19.3.1",
-		"react-icons": "^5.7.0",
-		"three": "^0.188.0"
+		"react-dom": "^19.3.1"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",
-		"@slicemachine/adapter-next": "^0.3.100",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@tailwindcss/typography": "^0.5.20",
 		"@types/node": "^25.9.13",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
-		"@types/three": "^0.188.0",
 		"concurrently": "^10.1.0",
 		"open": "^11.0.4",
 		"postcss": "^8.5.35",
-		"slice-machine-ui": "^2.21.7",
-		"tailwind-merge": "^3.7.3",
 		"typescript": "^6.0.3",
 		"wait-on": "^9.5.1"
 	}
