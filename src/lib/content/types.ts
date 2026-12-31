@@ -85,15 +85,30 @@ export type ConnectionState = "ESTABLISHED" | "ACTIVE" | "SYN_SENT";
 export interface ExperienceEntry {
 	id: string;
 	slug: string;
+	/** Start year — derived from `start`, for the terminal log. */
 	year: string;
 	/** Company / client name */
 	org: string;
 	/** Role title for display */
 	role: string;
-	/** TCP-state label used in the terminal log */
+	/** Derived: ACTIVE when there is no end date, else ESTABLISHED. */
 	state: ConnectionState;
+	/** "YYYY-MM". */
+	start: string;
+	/** "YYYY-MM"; absent while the role is current. */
+	end?: string;
 	/** Full prose description (optional, for detail views) */
 	description?: string;
+	/** What was actually done in the role; skills derive from these. */
+	work: WorkItem[];
+}
+
+/** One thing done in a role, tagged with the skills it used. */
+export interface WorkItem {
+	id: string;
+	description: string;
+	/** Skill ids. */
+	skills: string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -128,10 +143,32 @@ export interface SkillDomain {
 	id: string;
 	/** Axis label — keep ≤ 12 chars so radar labels don't collide. */
 	label: string;
-	/** 0–100 aggregate proficiency; drives the polygon and the meters. */
-	level: number;
+	/** Years covered by jobs that used any of the domain's skills. */
+	years: number;
+	/**
+	 * 0–100 relative to the strongest domain — geometry only (polygon,
+	 * meters). Never shown as a score; the UI labels it in years.
+	 */
+	weight: number;
 	/** One-line description used in the readout column. */
 	summary: string;
+}
+
+/**
+ * Where a skill's standing comes from. Every figure traces back to a
+ * work item or a public repo — nothing is self-rated.
+ */
+export interface SkillEvidence {
+	/** Jobs with at least one work item using the skill. */
+	roles: number;
+	/** Months of those jobs, overlaps counted once. */
+	months: number;
+	workItems: number;
+	/** Public repos with code in a language mapped to the skill. */
+	repos: number;
+	githubBytes: number;
+	/** "now" while a current job uses it, else "YYYY-MM"; absent if unknown. */
+	lastUsed?: string;
 }
 
 /** A single named capability, rolled up under a SkillDomain. */
@@ -140,10 +177,11 @@ export interface Skill {
 	name: string;
 	/** SkillDomain["id"] this skill belongs to. */
 	domain: string;
-	/** 0–100 proficiency. */
-	level: number;
-	/** Years of hands-on use. */
+	/** Derived from `evidence.months`, one decimal place. */
 	years: number;
+	/** 0–100 relative to the strongest skill — geometry only. */
+	weight: number;
+	evidence: SkillEvidence;
 }
 
 // ---------------------------------------------------------------------------

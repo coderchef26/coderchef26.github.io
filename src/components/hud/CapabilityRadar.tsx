@@ -64,7 +64,7 @@ export function CapabilityRadar({
 
 	const plotted = domains.map((d, i) => {
 		const angle = axisAngle(i, total);
-		const factor = Math.max(0, Math.min(100, d.level)) / 100;
+		const factor = Math.max(0, Math.min(100, d.weight)) / 100;
 		const cos = Math.cos(angle);
 		const sin = Math.sin(angle);
 		return {
@@ -92,7 +92,7 @@ export function CapabilityRadar({
 				className="hud-capradar-svg"
 				role="img"
 				aria-label={`${label}: ${plotted
-					.map((p) => `${p.domain.label} ${p.domain.level} percent`)
+					.map((p) => `${p.domain.label} ${p.domain.years} years`)
 					.join(", ")}`}
 			>
 				<title>{label}</title>

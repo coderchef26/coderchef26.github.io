@@ -6,6 +6,7 @@ import {
 } from "@/components/hud";
 import { Rise, Workspace } from "@/components/motion/Workspace";
 import { getSkillDomains, getSkills } from "@/lib/content/provider";
+import { describeEvidence, yrs } from "@/lib/content/skill-evidence";
 import type { Skill, SkillDomain } from "@/lib/content/types";
 import { EmptyStore } from "./EmptyStore";
 import { SkillsConsole } from "./SkillsConsole";
@@ -53,14 +54,14 @@ export async function SkillsWorkspace() {
 					<Panel eyebrow="Stack Index" title="Terminal">
 						{hasRecords ? (
 							<TerminalWell
-								heading="// capability stream — proficiency / years in service"
+								heading="// capability stream — evidence from work items and public repos"
 								animated
 								rows={skills.map((s) => ({
-									head: String(s.level).padStart(3, "0"),
+									head: s.evidence.roles > 0 ? yrs(s.years) : "repo",
 									cells: [
 										s.name,
 										domainName.get(s.domain) ?? s.domain,
-										`${s.years}y`,
+										describeEvidence(s),
 									],
 								}))}
 							/>
@@ -80,11 +81,13 @@ export async function SkillsWorkspace() {
 									caption="Domain index"
 									rows={rollup.map(({ domain, members }) => ({
 										label: domain.label,
-										values: [`${members.length} skills`, `${domain.level}%`],
+										values: [`${members.length} skills`, yrs(domain.years)],
 									}))}
 								/>
 								<p className="hud-meter-note mt-[var(--space-2)]">
-									Deepest single capability: {depth} years in service.
+									Longest-used capability: {yrs(depth)}. Every figure is
+									computed from the work done in each role and public GitHub
+									repos — nothing is self-rated.
 								</p>
 							</>
 						) : (

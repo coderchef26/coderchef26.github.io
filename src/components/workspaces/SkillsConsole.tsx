@@ -24,6 +24,7 @@ import {
 	useState,
 } from "react";
 import { Meter } from "@/components/hud";
+import { describeEvidence, yrs } from "@/lib/content/skill-evidence";
 import type { Skill, SkillDomain } from "@/lib/content/types";
 
 /**
@@ -172,14 +173,14 @@ export function SkillsConsole({
 								aria-hidden="true"
 							/>
 							<span className="sf-card-label">{d.label}</span>
-							<span className="sf-card-level">{d.level}</span>
+							<span className="sf-card-level">{yrs(d.years)}</span>
 							<span
 								className="hud-progress-track sf-card-bar"
 								aria-hidden="true"
 							>
 								<span
 									className="hud-progress-fill"
-									style={{ width: `${d.level}%` }}
+									style={{ width: `${d.weight}%` }}
 								/>
 							</span>
 						</div>
@@ -278,7 +279,7 @@ export function SkillsConsole({
 						aria-haspopup="dialog"
 					>
 						<span className="sf-dial-press-key">Open</span>
-						<span className="sf-dial-press-value">{current.level}</span>
+						<span className="sf-dial-press-value">{yrs(current.years)}</span>
 					</button>
 				</div>
 				<div className="sf-turn">
@@ -311,7 +312,7 @@ export function SkillsConsole({
 				<p className="sf-caption-meta">
 					<span>{current.label}</span>
 					<span>
-						Level {current.level} · {String(sel + 1).padStart(2, "0")} /{" "}
+						{yrs(current.years)} · {String(sel + 1).padStart(2, "0")} /{" "}
 						{String(n).padStart(2, "0")}
 					</span>
 				</p>
@@ -351,9 +352,10 @@ export function SkillsConsole({
 								<Meter
 									key={m.id}
 									label={m.name}
-									value={m.level}
+									value={m.weight}
+									display={m.evidence.roles > 0 ? yrs(m.years) : "repo"}
 									index={i}
-									note={`${m.years}y in service`}
+									note={describeEvidence(m)}
 								/>
 							))}
 						</div>
