@@ -321,6 +321,53 @@ describe("geometry", () => {
 		assert.equal(rects.length, 10);
 		assertClearLayout(rects, input.solid, input.bounds, input.keepOut);
 	});
+
+	it("placeNames keeps each column in its areas' top-to-bottom order", () => {
+		// Too wide for a ring on 360 px; the jacket blocks the lower slots, so
+		// the lowest name can't sit beside its area.
+		const solid: Pt[] = [];
+		for (let x = 100; x <= 260; x += 4)
+			for (let y = 100; y <= 300; y += 4) solid.push({ x, y });
+		for (let x = 30; x <= 330; x += 4)
+			for (let y = 300; y <= 420; y += 4) solid.push({ x, y });
+		const anchors = [
+			{ x: 150, y: 200 },
+			{ x: 150, y: 210 },
+			{ x: 150, y: 220 },
+			{ x: 100, y: 400 },
+			{ x: 220, y: 150 },
+			{ x: 220, y: 250 },
+		];
+		const input = {
+			centre: { x: 180, y: 260 },
+			anchors,
+			sizes: anchors.map(() => ({ w: 70, h: 26 })),
+			solid,
+			bounds: { w: 360, h: 440 },
+			gap: 16,
+			keepOut: [],
+		};
+		const rects = placeNames(input);
+		assertClearLayout(rects, input.solid, input.bounds, input.keepOut);
+		for (const left of [true, false]) {
+			const side = rects
+				.map((r, i) => ({ r, i }))
+				.filter(({ r }) => (r.x === 0) === left);
+			const byName = [...side].sort((p, q) => p.r.y - q.r.y).map(({ i }) => i);
+			const byArea = [...side]
+				.sort((p, q) => anchors[p.i].y - anchors[q.i].y)
+				.map(({ i }) => i);
+			assert.deepEqual(byName, byArea, left ? "left column" : "right column");
+		}
+		// Every name stays on its area's side.
+		rects.forEach((r, i) => {
+			assert.equal(
+				r.x === 0,
+				anchors[i].x < 180,
+				`name ${i} on the wrong side`,
+			);
+		});
+	});
 });
 
 describe("orbit", () => {

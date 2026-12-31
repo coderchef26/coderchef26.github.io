@@ -424,6 +424,107 @@ function placeOnRing(input: PlaceNamesInput): Rect[] | null {
 
 /** Fallback: two columns at the screen edges, each name in the free slot nearest its area. */
 function placeInColumns(input: PlaceNamesInput): Rect[] {
+	return placeInOrderedColumns(input) ?? placeInColumnsGreedy(input);
+}
+
+/**
+ * Columns at the screen edges, each name on its area's side. Down a column the
+ * names keep their areas' top-to-bottom order, and among the order-keeping
+ * layouts the one closest to the areas wins (squared distance). A side with
+ * too few free slots hands its most central name to the other side. Null when
+ * no clear layout is found.
+ */
+function placeInOrderedColumns(input: PlaceNamesInput): Rect[] | null {
+	const { anchors, sizes, solid, bounds, gap, keepOut, centre } = input;
+	const box = boxOf(solid);
+	const step = Math.max(...sizes.map((s) => s.h)) + gap / 2;
+	const rows: number[] = [];
+	for (let y = 0; y + step - gap / 2 <= bounds.h; y += step) rows.push(y);
+	const rectAt = (i: number, left: boolean, y: number): Rect => ({
+		x: left ? 0 : bounds.w - sizes[i].w,
+		y,
+		w: sizes[i].w,
+		h: sizes[i].h,
+	});
+	const free = (r: Rect) =>
+		r.y + r.h <= bounds.h &&
+		!hitsSolid(r, solid, gap, box) &&
+		!keepOut.some((k) => overlaps(r, k));
+
+	/** Order-keeping, closest layout of `names` (sorted by area y) down one side. */
+	const column = (names: number[], left: boolean): Rect[] | null => {
+		const n = names.length;
+		const m = rows.length;
+		if (n === 0) return [];
+		// f[k][j]: best cost with the first k names in the first j rows.
+		const f = Array.from({ length: n + 1 }, () =>
+			new Array(m + 1).fill(Infinity),
+		);
+		const took = Array.from({ length: n + 1 }, () =>
+			new Array(m + 1).fill(false),
+		);
+		for (let j = 0; j <= m; j++) f[0][j] = 0;
+		for (let k = 1; k <= n; k++) {
+			const i = names[k - 1];
+			for (let j = 1; j <= m; j++) {
+				f[k][j] = f[k][j - 1];
+				const r = rectAt(i, left, rows[j - 1]);
+				if (!free(r) || f[k - 1][j - 1] === Infinity) continue;
+				const d =
+					(r.x + r.w / 2 - anchors[i].x) ** 2 +
+					(r.y + r.h / 2 - anchors[i].y) ** 2;
+				if (f[k - 1][j - 1] + d < f[k][j]) {
+					f[k][j] = f[k - 1][j - 1] + d;
+					took[k][j] = true;
+				}
+			}
+		}
+		if (f[n][m] === Infinity) return null;
+		const out: Rect[] = new Array(n);
+		for (let k = n, j = m; k > 0; j--) {
+			if (took[k][j]) {
+				out[k - 1] = rectAt(names[k - 1], left, rows[j - 1]);
+				k--;
+			}
+		}
+		return out;
+	};
+
+	const sides = [true, false].map((left) =>
+		anchors.map((_, i) => i).filter((i) => anchors[i].x < centre.x === left),
+	);
+	for (let tries = 0; tries <= anchors.length; tries++) {
+		const byY = (list: number[]) =>
+			[...list].sort((p, q) => anchors[p].y - anchors[q].y || p - q);
+		const cols = sides.map((list, s) => column(byY(list), s === 0));
+		if (cols[0] && cols[1]) {
+			const out: Rect[] = new Array(anchors.length);
+			sides.forEach((list, s) => {
+				byY(list).forEach((i, k) => {
+					out[i] = (cols[s] as Rect[])[k];
+				});
+			});
+			const clash = out.some((a, p) =>
+				out.some((b, q) => q > p && overlaps(a, b, gap / 2)),
+			);
+			return clash ? null : out;
+		}
+		// The full side gives its most central name to the other side.
+		const s = cols[0] ? 1 : 0;
+		if (sides[s].length === 0) return null;
+		const mover = sides[s].reduce((p, q) =>
+			Math.abs(anchors[q].x - centre.x) < Math.abs(anchors[p].x - centre.x)
+				? q
+				: p,
+		);
+		sides[s] = sides[s].filter((i) => i !== mover);
+		sides[1 - s].push(mover);
+	}
+	return null;
+}
+
+/** The first column layout: greedy nearest free slot, in area y order. */
+function placeInColumnsGreedy(input: PlaceNamesInput): Rect[] {
 	const { anchors, sizes, solid, bounds, gap, keepOut } = input;
 	const box = boxOf(solid);
 	const maxH = Math.max(...sizes.map((s) => s.h));
