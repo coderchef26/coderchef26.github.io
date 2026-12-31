@@ -45,8 +45,9 @@ const LAYOUT_TILTS: Tilt[] = [-1, 0, 1].flatMap((x) =>
 	[-1, 0, 1].map((y) => ({ x, y })),
 );
 const AVOID_SELECTOR = ".home-strip";
-/** How far names move from their areas towards even spacing (0..1). */
-const NAME_SPREAD = 0.6;
+/** How far names move from their areas towards even spacing (0..1), most first;
+ * narrow screens ease it back before giving up the oval. */
+const NAME_SPREADS = [0.6, 0.3, 0];
 /** Portrait sizes to try, largest first, for the names to fit on the orbit. */
 const RING_SCALES = [1, 0.9, 0.8, 0.7, 0.6];
 
@@ -154,7 +155,7 @@ function startPortrait(h: EngineHooks): Engine {
 			if (r.x < W && r.x + r.w > 0 && r.y < H && r.y + r.h > 0) keepOut.push(r);
 		}
 
-		const attempt = (scale: number) => {
+		const attempt = (scale: number, spread: number) => {
 			view = { ...view, cell: cell * scale };
 			const out: Rect[] = [...keepOut];
 			let anchors: { x: number; y: number }[];
@@ -165,7 +166,7 @@ function startPortrait(h: EngineHooks): Engine {
 					const p = anchorOf(i, { x: 0, y: 0 });
 					return Math.atan2(p.y - centre.y, p.x - centre.x);
 				});
-				anchors = spreadAngles(areaAngles, NAME_SPREAD).map((t) => ({
+				anchors = spreadAngles(areaAngles, spread).map((t) => ({
 					x: centre.x + Math.cos(t),
 					y: centre.y + Math.sin(t),
 				}));
@@ -199,17 +200,18 @@ function startPortrait(h: EngineHooks): Engine {
 			});
 			return { placed, ring: orbitOf(centre, placed) };
 		};
-		// Shrink the portrait until the names fit on the orbit; if they never
-		// do (narrow phones), keep it full size with the names in columns.
+		// Largest portrait first, then the most even spacing that still lets
+		// the names fit on the oval; if nothing does, full size with columns.
 		let best = null as ReturnType<typeof attempt> | null;
-		for (const scale of RING_SCALES) {
-			const tried = attempt(scale);
-			if (tried.ring) {
-				best = tried;
-				break;
+		search: for (const scale of RING_SCALES)
+			for (const spread of NAME_SPREADS) {
+				const tried = attempt(scale, spread);
+				if (tried.ring) {
+					best = tried;
+					break search;
+				}
 			}
-		}
-		best ??= attempt(1);
+		best ??= attempt(1, 0);
 		rects = best.placed;
 		snap = true;
 		h.onPlace(rects);
