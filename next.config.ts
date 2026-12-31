@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   // Next 16 builds with Turbopack by default. The old webpack `fs: false`
   // client fallback was removed: no client code imports `fs`.
   turbopack: {},
+  // The Atlas console was renamed Azmara (31 Dec 2026); keep old links working.
+  async redirects() {
+    return [{ source: "/atlas", destination: "/azmara", permanent: true }];
+  },
 };
 
 export default nextConfig;
