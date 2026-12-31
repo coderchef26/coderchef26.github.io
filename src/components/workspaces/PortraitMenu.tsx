@@ -162,13 +162,20 @@ function startPortrait(h: EngineHooks): Engine {
 				for (const t of LAYOUT_TILTS)
 					for (const b of blocks) solid.push(project(b.u, b.v, b.z, t, view));
 			} else {
-				// No image: keep the names off where the portrait would be.
+				// No image: an empty portrait-sized block stands in for the portrait,
+				// so the names still form the ring, in nav order clockwise from the top.
 				const pw = g.cols * view.cell;
 				const ph = g.rows * view.cell;
-				out.push({ x: centre.x - pw / 2, y: centre.y - ph / 2, w: pw, h: ph });
+				const step = Math.max(4, view.cell * 2);
+				for (let y = -ph / 2; y <= ph / 2; y += step)
+					for (let x = -pw / 2; x <= pw / 2; x += step)
+						solid.push({ x: centre.x + x, y: centre.y + y });
 				anchors = names.map((_, i) => {
 					const t = (i / names.length) * Math.PI * 2 - Math.PI / 2;
-					return { x: centre.x + Math.cos(t), y: centre.y + Math.sin(t) };
+					return {
+						x: centre.x + (pw / 2) * Math.cos(t),
+						y: centre.y + (ph / 2) * Math.sin(t),
+					};
 				});
 			}
 			const placed = placeNames({
