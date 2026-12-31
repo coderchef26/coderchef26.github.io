@@ -130,6 +130,7 @@ git commit -m "feat: generate a pixel portrait grid from a photo"
   - `"specular peaks when the normal faces the half vector"`: a normal equal to the normalised half vector → ≈ 1 (±0.001); a normal facing away (`nz: -1`) → 0.
   - `"hitZone returns -1 beyond maxDist"`: points at (0,0,z3) and (10,0,z7); `(1,0)` → 3; `(9,0)` → 7; `(50,50)` with maxDist 5 → −1.
   - `"placeNames: no overlaps, nothing on the portrait, inside bounds"`: centre (500,400), `solid` = every integer point in the ellipse radius (150, 250), 10 anchors evenly around radius (100, 200), sizes all `{ w: 110, h: 28 }`, bounds 1000 × 800, gap 16, keepOut `[{ x: 300, y: 760, w: 400, h: 40 }]` (the hint line). Assert: no two rects intersect; no rect contains a `solid` point; no rect intersects keepOut; every rect lies inside bounds.
+  - `"placeNames puts every name on one ellipse"` (owner change, 31 Dec): every rect centre satisfies the same ellipse `((x-cx)/a)^2 + ((y-cy)/b)^2 = 1` within 1 px. The ring clears every solid point plus `gap`; names are spread along the ring, not off it. Draw a faint orbit line through them in Task 4.
   - `"placeNames keeps each name on its anchor's side"`: same input; for each i, the angle from centre to the rect centre is within 60° of the angle to `anchors[i]`.
   - `"placeNames fits a narrow screen"`: bounds 360 × 740, centre (180, 330), solid ellipse radius (110, 180), same 10 sizes `{ w: 96, h: 26 }` → the no-overlap, on-screen and no-solid assertions still hold.
 
