@@ -519,3 +519,15 @@ alter table public.projects
 | no | a hand-written, non-GitHub project (needs `slug`, `name`, `caption`, `year`) |
 
 Unpinned repos are ordered by most recent push. A project's "rating" is the set of real signals (stars, forks, commits, last push, build, release, npm reach, languages); there is no synthetic score. Pure logic is in `src/lib/github/feed-core.ts` and `stats-format.ts`, tested by `npm test`.
+
+## 13 — Skills derived from work evidence (2026-12-31)
+
+Skills are never rated by hand. Migration: `docs/migrations/20261231_skills_from_work_evidence.sql`.
+
+```
+experience (start_date, end_date — null = current)
+  └─ work_items (what was done, in the owner's words)
+       └─ work_item_skills ──> skills (name, domain, github_languages)
+```
+
+`src/lib/content/skill-evidence.ts` computes each skill's evidence: roles (jobs using it), months (union of those jobs, overlaps once), work items, public repos whose languages map to it (`skills.name` or `github_languages`), and last used. `skills.level`/`years` and `skill_domains.level` are dropped. `weight` (0–100 relative to the strongest) only sizes the radar and meters; the UI labels everything in years. Skills and domains with no evidence are not shown. `experience.year`/`state` are derived from the dates.

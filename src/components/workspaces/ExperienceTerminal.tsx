@@ -1,5 +1,7 @@
 import {
 	DisplayTitle,
+	Ledger,
+	type LedgerRecord,
 	Panel,
 	RadarWidget,
 	StatusTable,
@@ -8,7 +10,41 @@ import {
 import { Rise, Workspace } from "@/components/motion/Workspace";
 import { EmptyStore } from "@/components/workspaces/EmptyStore";
 import { ResumeTrigger } from "@/components/workspaces/ResumeTrigger";
-import { getExperience, getSystemStatus } from "@/lib/content/provider";
+import {
+	getExperience,
+	getSkills,
+	getSystemStatus,
+} from "@/lib/content/provider";
+import type { ExperienceEntry } from "@/lib/content/types";
+
+/** "2023-10" → "Oct 2023". */
+function monthLabel(ym: string): string {
+	const [y, m] = ym.split("-").map(Number);
+	return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-NZ", {
+		month: "short",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+}
+
+/** One ledger entry per job: work items as bullets, skills used as meta. */
+function toRecord(
+	e: ExperienceEntry,
+	skillName: Map<string, string>,
+): LedgerRecord {
+	const used = Array.from(new Set(e.work.flatMap((w) => w.skills)))
+		.map((id) => skillName.get(id) ?? id)
+		.sort((a, b) => a.localeCompare(b));
+	return {
+		id: e.id,
+		marker: `${e.start.slice(0, 4)}–${e.end ? e.end.slice(0, 4) : "now"}`,
+		title: e.role,
+		subtitle: `${e.org} · ${monthLabel(e.start)} – ${e.end ? monthLabel(e.end) : "present"}`,
+		tag: e.state,
+		bullets: e.work.map((w) => w.description),
+		meta: used.length > 0 ? `Skills: ${used.join(" · ")}` : undefined,
+	};
+}
 
 /**
  * Experience — terminal workspace (plan §4, screen D).
@@ -18,10 +54,12 @@ import { getExperience, getSystemStatus } from "@/lib/content/provider";
  * Content arrives through `@/lib/content/provider` (CMS seam).
  */
 export async function ExperienceTerminal() {
-	const [experience, systemStatus] = await Promise.all([
+	const [experience, systemStatus, skills] = await Promise.all([
 		getExperience(),
 		getSystemStatus(),
+		getSkills(),
 	]);
+	const skillName = new Map(skills.map((s) => [s.id, s.name]));
 	const hasRecords = experience.length > 0;
 
 	return (
@@ -71,6 +109,17 @@ export async function ExperienceTerminal() {
 					) : null}
 				</div>
 			</div>
+
+			{hasRecords ? (
+				<Rise>
+					<Panel eyebrow="Work Log" title="What I did in each role">
+						<Ledger records={experience.map((e) => toRecord(e, skillName))} />
+						<p className="hud-meter-note mt-[var(--space-3)]">
+							Skills on the capability matrix are derived from these work items.
+						</p>
+					</Panel>
+				</Rise>
+			) : null}
 		</Workspace>
 	);
 }

@@ -13,6 +13,7 @@ import {
 	getSkillDomains,
 	getSystemStatus,
 } from "@/lib/content/provider";
+import { yrs } from "@/lib/content/skill-evidence";
 
 /**
  * About — "Personnel File" workspace (plan §4, ABOUT tile).
@@ -49,8 +50,8 @@ export async function AboutWorkspace() {
 	const current = experience.find((e) => e.state === "ACTIVE") ?? experience[0];
 	const orgs = new Set(experience.map((e) => e.org)).size;
 
-	// Top three domains by level — the dossier's headline capabilities.
-	const headline = [...domains].sort((a, b) => b.level - a.level).slice(0, 3);
+	// Top three domains by years of evidence — the headline capabilities.
+	const headline = [...domains].sort((a, b) => b.years - a.years).slice(0, 3);
 
 	// Distinct stack entries across the shipped project queue.
 	const stack = Array.from(new Set(projects.flatMap((p) => p.stack)));
@@ -154,7 +155,8 @@ export async function AboutWorkspace() {
 										<Meter
 											key={d.id}
 											label={d.label}
-											value={d.level}
+											value={d.weight}
+											display={yrs(d.years)}
 											index={i}
 											note={d.summary}
 										/>
