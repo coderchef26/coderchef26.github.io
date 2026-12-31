@@ -46,7 +46,7 @@ Chosen by the owner from a throwaway concept (option 4, "Zones + orbit"), with t
 ## My calls (owner can override)
 
 - **Which area is which section:** areas are found automatically (k-means on the portrait's pixels), then assigned to sections top-to-bottom in nav order. Reassigning is a one-line change if the owner wants a specific section on a specific area.
-- **Name placement (owner, 31 Dec):** the names sit on a circular orbit around the portrait: one ellipse ring, each name at its area's angle, spread along the ring so none overlap each other, the portrait or the hint line. A faint orbit line runs through them.
+- **Name placement (owner, 31 Dec):** the names sit on a circular orbit around the portrait: one ellipse ring, each name at its area's angle, spread along the ring so none overlap each other, the portrait or the hint line. No line is drawn: just the names (owner, 1 Jan 2027).
 - **Mobile layout:** smaller portrait; names placed the same way, falling back to two columns either side if they can't fit around it.
 - **Performance:** the animation runs only while the canvas is on screen and the tab is visible; device pixel ratio capped at 2; first frame draws the settled portrait (no fly-in) so the page paints at once, then the gentle motion starts.
 - **Cut-out:** improve the background removal so the noticeboard sliver by the right ear goes.

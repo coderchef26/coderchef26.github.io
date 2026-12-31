@@ -93,7 +93,6 @@ function startPortrait(h: EngineHooks): Engine {
 	let H = 0;
 	let view: View = { cx: 0, cy: 0, cell: 0 };
 	let rects: Rect[] = [];
-	let orbit: { a: number; b: number } | null = null;
 	let active = -1;
 	let tilt: Tilt = { x: 0, y: 0 };
 	let snap = true;
@@ -201,7 +200,6 @@ function startPortrait(h: EngineHooks): Engine {
 		}
 		best ??= attempt(1);
 		rects = best.placed;
-		orbit = best.ring;
 		snap = true;
 		h.onPlace(rects);
 	}
@@ -211,14 +209,6 @@ function startPortrait(h: EngineHooks): Engine {
 		if (!ctx || !loaded) return;
 		const t = (now - t0) / 1000;
 		ctx.clearRect(0, 0, W, H);
-
-		if (orbit) {
-			ctx.strokeStyle = "rgba(111, 214, 247, 0.12)";
-			ctx.lineWidth = 1;
-			ctx.beginPath();
-			ctx.ellipse(view.cx, view.cy, orbit.a, orbit.b, 0, 0, Math.PI * 2);
-			ctx.stroke();
-		}
 
 		const tl = reduced ? { x: 0, y: 0 } : tilt;
 		const ease = reduced || snap ? 1 : 0.11;
