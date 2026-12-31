@@ -560,3 +560,36 @@ export function introAt(t: number, seed: number): number {
 	const k = Math.max(0, Math.min(1, (t - seed * INTRO_STAGGER) / INTRO_MOVE));
 	return 1 - (1 - k) ** 3;
 }
+
+/**
+ * Re-orders names down each side of the oval (left: cos < 0, right: the rest)
+ * so that, top to bottom, they follow how high their areas sit in the picture.
+ * Areas lined up along one direction from the centre (the chin, then the
+ * jacket below it) all have about the same angle, and ordering them by angle
+ * can flip them. `areas` are offsets from the portrait centre (y down). Each
+ * area's height is read from across the portrait (a point 2 × the widest
+ * offset away on the other side), so areas level with each other still order
+ * by how far round they are. Only spots within a side are swapped.
+ */
+export function orderBySide(
+	angles: number[],
+	areas: { x: number; y: number }[],
+): number[] {
+	const reach = 2 * Math.max(1, ...areas.map((a) => Math.abs(a.x)));
+	const out = [...angles];
+	for (const left of [true, false]) {
+		const side = angles
+			.map((_, i) => i)
+			.filter((i) => Math.cos(angles[i]) < 0 === left);
+		const spots = side
+			.map((i) => angles[i])
+			.sort((p, q) => Math.sin(p) - Math.sin(q));
+		const height = (i: number) =>
+			Math.atan2(areas[i].y, reach + Math.abs(areas[i].x));
+		const names = [...side].sort((p, q) => height(p) - height(q));
+		names.forEach((i, k) => {
+			out[i] = spots[k];
+		});
+	}
+	return out;
+}

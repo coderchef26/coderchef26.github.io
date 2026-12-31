@@ -11,6 +11,7 @@ import {
 	INTRO_END,
 	introAt,
 	orbitOf,
+	orderBySide,
 	placeNames,
 	project,
 	type Rect,
@@ -191,9 +192,16 @@ function startPortrait(h: EngineHooks): Engine {
 						dist: Math.hypot(p.x - centre.x, p.y - centre.y),
 					};
 				});
-				anchors = spreadAngles(
-					areas.map((a) => a.angle),
-					spread,
+				// Down each side, follow how high the areas sit (see orderBySide).
+				anchors = orderBySide(
+					spreadAngles(
+						areas.map((a) => a.angle),
+						spread,
+					),
+					areas.map((a) => ({
+						x: a.dist * Math.cos(a.angle),
+						y: a.dist * Math.sin(a.angle),
+					})),
 				).map((t, i) => ({
 					x: centre.x + areas[i].dist * Math.cos(t),
 					y: centre.y + areas[i].dist * Math.sin(t),
