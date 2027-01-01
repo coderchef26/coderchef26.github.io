@@ -12,10 +12,13 @@ import { EmptyStore } from "@/components/workspaces/EmptyStore";
 import { ResumeTrigger } from "@/components/workspaces/ResumeTrigger";
 import {
 	getExperience,
+	getResumeVersions,
 	getSkills,
 	getSystemStatus,
 } from "@/lib/content/provider";
+import { detailsLine } from "@/lib/content/role-details";
 import type { ExperienceEntry } from "@/lib/content/types";
+import { downloadable } from "@/lib/resume/catalogue";
 
 /** "2023-10" → "Oct 2023". */
 function monthLabel(ym: string): string {
@@ -39,7 +42,13 @@ function toRecord(
 		id: e.id,
 		marker: `${e.start.slice(0, 4)}–${e.end ? e.end.slice(0, 4) : "now"}`,
 		title: e.role,
-		subtitle: `${e.org} · ${monthLabel(e.start)} – ${e.end ? monthLabel(e.end) : "present"}`,
+		subtitle: [
+			e.org,
+			`${monthLabel(e.start)} – ${e.end ? monthLabel(e.end) : "present"}`,
+			detailsLine(e),
+		]
+			.filter(Boolean)
+			.join(" · "),
 		tag: e.state,
 		bullets: e.work.map((w) => w.description),
 		meta: used.length > 0 ? `Skills: ${used.join(" · ")}` : undefined,
@@ -54,10 +63,11 @@ function toRecord(
  * Content arrives through `@/lib/content/provider` (CMS seam).
  */
 export async function ExperienceTerminal() {
-	const [experience, systemStatus, skills] = await Promise.all([
+	const [experience, systemStatus, skills, versions] = await Promise.all([
 		getExperience(),
 		getSystemStatus(),
 		getSkills(),
+		getResumeVersions(),
 	]);
 	const skillName = new Map(skills.map((s) => [s.id, s.name]));
 	const hasRecords = experience.length > 0;
@@ -69,7 +79,7 @@ export async function ExperienceTerminal() {
 					Experience
 				</DisplayTitle>
 				<div className="mt-[var(--space-3)]">
-					<ResumeTrigger />
+					<ResumeTrigger downloads={downloadable(versions, experience)} />
 				</div>
 			</Rise>
 
