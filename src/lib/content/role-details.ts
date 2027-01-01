@@ -19,6 +19,9 @@ const ARRANGEMENT_LABELS: Record<Arrangement, string> = {
 	remote: "Remote",
 };
 
+export const employmentLabel = (t: EmploymentType): string =>
+	EMPLOYMENT_LABELS[t];
+
 export function parseEmploymentType(v: unknown): EmploymentType | undefined {
 	return typeof v === "string" && Object.hasOwn(EMPLOYMENT_LABELS, v)
 		? (v as EmploymentType)

@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
 import { ResumeEngine } from "@/components/workspaces/ResumeEngine";
-import {
-	getResumeStages,
-	getResumeStatus,
-	getResumeVault,
-} from "@/lib/content/provider";
+import { getExperience, getResumeVersions } from "@/lib/content/provider";
+import { downloadable } from "@/lib/resume/catalogue";
 
 export const metadata: Metadata = {
-	title: "Resume — Generator | Alshafaraz Gazi",
+	title: "Resume — Downloads | Alshafaraz Gazi",
 	description:
-		"Role-targeted resume generator: scanning, matching, building and exporting a versioned resume vault.",
+		"Download a resume PDF, built from the verified work history on this site.",
 };
 
 /** ISR: content comes from Supabase via the provider; refresh every 5 min. */
 export const revalidate = 300;
 
 export default async function ResumePage() {
-	const [stages, status, vault] = await Promise.all([
-		getResumeStages(),
-		getResumeStatus(),
-		getResumeVault(),
+	const [versions, experience] = await Promise.all([
+		getResumeVersions(),
+		getExperience(),
 	]);
-
-	return <ResumeEngine stages={stages} status={status} vault={vault} />;
+	return <ResumeEngine versions={downloadable(versions, experience)} />;
 }

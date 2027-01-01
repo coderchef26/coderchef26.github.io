@@ -248,15 +248,6 @@ export interface Post {
 // Resume engine
 // ---------------------------------------------------------------------------
 
-export type ResumeStageKey = "SCANNING" | "MATCHING" | "BUILDING" | "EXPORTING";
-
-export interface ResumeStage {
-	key: ResumeStageKey;
-	title: string;
-	subtitle: string;
-}
-
-/** One entry in the versioned resume vault (rendered as a StatusTable row). */
 /**
  * A published resume version: rules that pick roles from the database.
  * Undefined filters mean "all".
@@ -275,11 +266,4 @@ export interface ResumeVersionRules {
 	includeProjects: boolean;
 	/** "YYYY-MM-DD". */
 	issuedAt: string;
-}
-
-export interface ResumeVersion extends StatusRow {
-	/** e.g. "v3.2" — mirrored into `label` for table rendering. */
-	label: string;
-	/** [targetRole, isoDate] */
-	values: string[];
 }

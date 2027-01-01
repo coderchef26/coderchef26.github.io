@@ -44,8 +44,6 @@ import type {
 	Post,
 	Profile,
 	Project,
-	ResumeStage,
-	ResumeVersion,
 	ResumeVersionRules,
 	Skill,
 	SkillDomain,
@@ -325,40 +323,6 @@ export async function getSystemStatus(): Promise<StatusRow[]> {
 // ---------------------------------------------------------------------------
 // Resume engine
 // ---------------------------------------------------------------------------
-
-/** Pipeline stage copy: SCANNING → MATCHING → BUILDING → EXPORTING. */
-export async function getResumeStages(): Promise<ResumeStage[]> {
-	return withFallback(
-		"getResumeStages",
-		async (d) =>
-			(await d.getAll<Row>("resume_stages")).sort(bySort).map((r) => ({
-				key: r.key as ResumeStage["key"],
-				title: r.title as string,
-				subtitle: r.subtitle as string,
-			})),
-		none,
-	);
-}
-
-/** Generator readout rows (target role, formats, vault size, source). */
-export async function getResumeStatus(): Promise<StatusRow[]> {
-	return withFallback("getResumeStatus", (d) => statusRows(d, "resume"), none);
-}
-
-/** Versioned resume vault, newest first. */
-export async function getResumeVault(): Promise<ResumeVersion[]> {
-	return withFallback(
-		"getResumeVault",
-		async (d) =>
-			(await d.getAll<Row>("resume_versions"))
-				.sort((a, b) => String(b.issued_at).localeCompare(String(a.issued_at)))
-				.map((r) => ({
-					label: r.label as string,
-					values: [r.target_role as string, String(r.issued_at)],
-				})),
-		none,
-	);
-}
 
 /** Published resume versions (RLS hides the rest), in display order. */
 export async function getResumeVersions(): Promise<ResumeVersionRules[]> {
