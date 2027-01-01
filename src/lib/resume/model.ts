@@ -96,7 +96,10 @@ export function resumeFileName(name: string, label: string): string {
 
 /** "https://www.linkedin.com/in/x/" -> "linkedin.com/in/x". */
 const bareUrl = (u: string) =>
-	u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
+	u
+		.replace(/^https?:\/\//, "")
+		.replace(/^www\./, "")
+		.replace(/\/+$/, "");
 
 const matches = <T>(filter: T[] | undefined, value: T | undefined) =>
 	!filter || (value !== undefined && filter.includes(value));
