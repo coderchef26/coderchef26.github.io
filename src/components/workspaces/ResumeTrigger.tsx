@@ -5,15 +5,20 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ProgressStrip } from "@/components/hud";
+import type { DownloadableVersion } from "@/lib/resume/catalogue";
 
 const STAGES = ["Scanning", "Matching", "Building", "Exporting"] as const;
 
 /**
  * RESUME action. The engine popup is closed by default and only appears
  * after the visitor presses the button; it then walks the stages and
- * offers the full resume page.
+ * offers the published PDF downloads and the full resume page.
  */
-export function ResumeTrigger() {
+export function ResumeTrigger({
+	downloads,
+}: {
+	downloads: DownloadableVersion[];
+}) {
 	const [open, setOpen] = useState(false);
 	const [stage, setStage] = useState(0);
 	const closeRef = useRef<HTMLButtonElement>(null);
@@ -74,12 +79,24 @@ export function ResumeTrigger() {
 									version={done ? "v1.0" : `${stage + 1}/${STAGES.length}`}
 								/>
 								{done ? (
-									<Link
-										href="/resume"
-										className="hud-button mt-2 w-full justify-center"
-									>
-										Open resume
-									</Link>
+									<div className="mt-2 grid gap-2">
+										{downloads.map((d) => (
+											<a
+												key={d.slug}
+												href={d.href}
+												download
+												className="hud-button w-full justify-center"
+											>
+												<FileDown size={16} aria-hidden="true" /> {d.label} PDF
+											</a>
+										))}
+										<Link
+											href="/resume"
+											className="hud-button w-full justify-center"
+										>
+											Open resume
+										</Link>
+									</div>
 								) : null}
 							</div>
 						</div>,

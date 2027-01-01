@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // @azmr/db transitively references better-sqlite3 (native); keep it out of the bundle.
-  serverExternalPackages: ["better-sqlite3"],
+  // react-pdf renders resumes in route handlers only; load it from node_modules.
+  serverExternalPackages: ["better-sqlite3", "@react-pdf/renderer"],
+  // The resume PDF font files are read from disk at runtime; ship them.
+  outputFileTracingIncludes: {
+    "/resume/**": ["./src/lib/resume/fonts/**"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

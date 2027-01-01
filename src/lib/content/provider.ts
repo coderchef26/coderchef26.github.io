@@ -17,6 +17,8 @@
  * See docs/AZMARA_DB_MIGRATION.md.
  */
 
+// Must load before the adapter: moves its audit log off the read-only disk.
+import "./runtime-env";
 import { SupabaseAdapter } from "@azmr/db-supabase";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
@@ -27,6 +29,9 @@ import {
 	rankLanguages,
 	repoId,
 } from "@/lib/github/feed-core";
+import type { ResumeContent } from "@/lib/resume/model";
+import { parseVersionRow } from "@/lib/resume/version-row";
+import { parseArrangement, parseEmploymentType } from "./role-details";
 import {
 	computeSkills,
 	type RepoLanguages,
@@ -39,8 +44,7 @@ import type {
 	Post,
 	Profile,
 	Project,
-	ResumeStage,
-	ResumeVersion,
+	ResumeVersionRules,
 	Skill,
 	SkillDomain,
 	StatusRow,
@@ -190,6 +194,10 @@ export const getExperience = cache(
 							state: end ? "ESTABLISHED" : "ACTIVE",
 							description: str(r.description),
 							work: workByJob.get(r.id as string) ?? [],
+							employmentType: parseEmploymentType(r.employment_type),
+							arrangement: parseArrangement(r.arrangement),
+							location: str(r.location),
+							kind: str(r.kind),
 						};
 					})
 					.sort(
@@ -316,38 +324,57 @@ export async function getSystemStatus(): Promise<StatusRow[]> {
 // Resume engine
 // ---------------------------------------------------------------------------
 
-/** Pipeline stage copy: SCANNING → MATCHING → BUILDING → EXPORTING. */
-export async function getResumeStages(): Promise<ResumeStage[]> {
+/** Published resume versions (RLS hides the rest), in display order. */
+export async function getResumeVersions(): Promise<ResumeVersionRules[]> {
 	return withFallback(
-		"getResumeStages",
-		async (d) =>
-			(await d.getAll<Row>("resume_stages")).sort(bySort).map((r) => ({
-				key: r.key as ResumeStage["key"],
-				title: r.title as string,
-				subtitle: r.subtitle as string,
-			})),
-		none,
-	);
-}
-
-/** Generator readout rows (target role, formats, vault size, source). */
-export async function getResumeStatus(): Promise<StatusRow[]> {
-	return withFallback("getResumeStatus", (d) => statusRows(d, "resume"), none);
-}
-
-/** Versioned resume vault, newest first. */
-export async function getResumeVault(): Promise<ResumeVersion[]> {
-	return withFallback(
-		"getResumeVault",
+		"getResumeVersions",
 		async (d) =>
 			(await d.getAll<Row>("resume_versions"))
-				.sort((a, b) => String(b.issued_at).localeCompare(String(a.issued_at)))
-				.map((r) => ({
-					label: r.label as string,
-					values: [r.target_role as string, String(r.issued_at)],
-				})),
+				.sort(bySort)
+				.map(parseVersionRow)
+				.filter((v): v is ResumeVersionRules => v !== null),
 		none,
 	);
+}
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://coderchef26.dev";
+
+/**
+ * Everything a resume can draw on. Projects are fetched only when the
+ * version asks for them (they pull in the GitHub feed).
+ */
+export async function getResumeContent(
+	withProjects: boolean,
+): Promise<ResumeContent> {
+	const [profile, experience, skills, domains, education, projects] =
+		await Promise.all([
+			getProfile(),
+			getExperience(),
+			getSkills(),
+			getSkillDomains(),
+			getEducation(),
+			withProjects ? getProjects() : Promise.resolve([]),
+		]);
+	return {
+		profile,
+		experience,
+		skills: skills.map(({ id, name, domain }) => ({ id, name, domain })),
+		domains: domains.map(({ id, label }) => ({ id, label })),
+		education,
+		projects,
+		siteUrl: SITE_URL,
+	};
+}
+
+/** True when the database answers. List accessors hide outages behind []. */
+export async function isContentBackendUp(): Promise<boolean> {
+	if (!db) return false;
+	try {
+		await db.getAll<Row>("profile");
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 // ---------------------------------------------------------------------------
