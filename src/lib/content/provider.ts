@@ -17,6 +17,8 @@
  * See docs/AZMARA_DB_MIGRATION.md.
  */
 
+// Must load before the adapter: moves its audit log off the read-only disk.
+import "./runtime-env";
 import { SupabaseAdapter } from "@azmr/db-supabase";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
