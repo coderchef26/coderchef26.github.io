@@ -27,6 +27,8 @@ import {
 	rankLanguages,
 	repoId,
 } from "@/lib/github/feed-core";
+import { parseVersionRow } from "@/lib/resume/version-row";
+import { parseArrangement, parseEmploymentType } from "./role-details";
 import {
 	computeSkills,
 	type RepoLanguages,
@@ -41,6 +43,7 @@ import type {
 	Project,
 	ResumeStage,
 	ResumeVersion,
+	ResumeVersionRules,
 	Skill,
 	SkillDomain,
 	StatusRow,
@@ -190,6 +193,10 @@ export const getExperience = cache(
 							state: end ? "ESTABLISHED" : "ACTIVE",
 							description: str(r.description),
 							work: workByJob.get(r.id as string) ?? [],
+							employmentType: parseEmploymentType(r.employment_type),
+							arrangement: parseArrangement(r.arrangement),
+							location: str(r.location),
+							kind: str(r.kind),
 						};
 					})
 					.sort(
@@ -346,6 +353,19 @@ export async function getResumeVault(): Promise<ResumeVersion[]> {
 					label: r.label as string,
 					values: [r.target_role as string, String(r.issued_at)],
 				})),
+		none,
+	);
+}
+
+/** Published resume versions (RLS hides the rest), in display order. */
+export async function getResumeVersions(): Promise<ResumeVersionRules[]> {
+	return withFallback(
+		"getResumeVersions",
+		async (d) =>
+			(await d.getAll<Row>("resume_versions"))
+				.sort(bySort)
+				.map(parseVersionRow)
+				.filter((v): v is ResumeVersionRules => v !== null),
 		none,
 	);
 }

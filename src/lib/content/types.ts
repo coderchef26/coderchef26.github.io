@@ -101,7 +101,19 @@ export interface ExperienceEntry {
 	description?: string;
 	/** What was actually done in the role; skills derive from these. */
 	work: WorkItem[];
+	/** Unknown details stay undefined and are never displayed. */
+	employmentType?: EmploymentType;
+	arrangement?: Arrangement;
+	/** City and country, e.g. "Hamilton, NZ". */
+	location?: string;
+	/** Kind of work, a free tag (software, web, people…); resume versions filter on it. */
+	kind?: string;
 }
+
+export type EmploymentType =
+	"full_time" | "part_time" | "contract" | "freelance" | "casual" | "voluntary";
+
+export type Arrangement = "onsite" | "hybrid" | "remote";
 
 /** One thing done in a role, tagged with the skills it used. */
 export interface WorkItem {
@@ -245,6 +257,26 @@ export interface ResumeStage {
 }
 
 /** One entry in the versioned resume vault (rendered as a StatusTable row). */
+/**
+ * A published resume version: rules that pick roles from the database.
+ * Undefined filters mean "all".
+ */
+export interface ResumeVersionRules {
+	slug: string;
+	label: string;
+	/** Overrides the profile role at the top of the PDF. */
+	headline?: string;
+	/** Overrides the profile bio as the Summary paragraph. */
+	summary?: string;
+	employmentTypes?: EmploymentType[];
+	kinds?: string[];
+	excludeExperience: string[];
+	excludeWorkItems: string[];
+	includeProjects: boolean;
+	/** "YYYY-MM-DD". */
+	issuedAt: string;
+}
+
 export interface ResumeVersion extends StatusRow {
 	/** e.g. "v3.2" — mirrored into `label` for table rendering. */
 	label: string;
