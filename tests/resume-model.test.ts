@@ -8,6 +8,7 @@ import type { ExperienceEntry } from "../src/lib/content/types.ts";
 import {
 	buildResume,
 	formatRange,
+	includesRole,
 	type ResumeContent,
 	type ResumeRules,
 	resumeFileName,
@@ -135,6 +136,20 @@ const all: ResumeRules = {
 	excludeWorkItems: [],
 	includeProjects: true,
 };
+
+describe("includesRole", () => {
+	it("applies the same filters as buildResume", () => {
+		const [lab, club, shop] = content.experience;
+		const rules = { ...all, employmentTypes: ["full_time" as const] };
+		assert.equal(includesRole(rules, lab), true);
+		assert.equal(includesRole(rules, club), false);
+		assert.equal(includesRole(rules, shop), false);
+		assert.equal(
+			includesRole({ ...all, excludeExperience: ["lab"] }, lab),
+			false,
+		);
+	});
+});
 
 describe("formatRange", () => {
 	it("shows Present for a current role", () => {
@@ -266,6 +281,26 @@ describe("buildResume", () => {
 				notes: [],
 			},
 		]);
+	});
+
+	it("shows a single year when a course starts and ends in the same year", () => {
+		const m = buildResume(
+			{
+				...content,
+				education: [
+					{
+						id: "short",
+						institution: "Example Body",
+						credential: "Short course",
+						kind: "course",
+						startYear: "2023",
+						endYear: "2023",
+					},
+				],
+			},
+			all,
+		);
+		assert.equal(m.education[0].years, "2023");
 	});
 
 	it("puts contact details in the body and never a phone number", () => {

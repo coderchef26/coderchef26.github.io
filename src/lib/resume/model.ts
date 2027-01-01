@@ -104,14 +104,21 @@ const bareUrl = (u: string) =>
 const matches = <T>(filter: T[] | undefined, value: T | undefined) =>
 	!filter || (value !== undefined && filter.includes(value));
 
+/** Whether a version's rules pick this role. Unknown values never match a filter. */
+export function includesRole(
+	r: Pick<ResumeRules, "excludeExperience" | "employmentTypes" | "kinds">,
+	e: ExperienceEntry,
+): boolean {
+	return (
+		!r.excludeExperience.includes(e.id) &&
+		matches(r.employmentTypes, e.employmentType) &&
+		matches(r.kinds, e.kind)
+	);
+}
+
 export function buildResume(c: ResumeContent, r: ResumeRules): ResumeModel {
 	const droppedItems = new Set(r.excludeWorkItems);
-	const roles = c.experience.filter(
-		(e) =>
-			!r.excludeExperience.includes(e.id) &&
-			matches(r.employmentTypes, e.employmentType) &&
-			matches(r.kinds, e.kind),
-	);
+	const roles = c.experience.filter((e) => includesRole(r, e));
 
 	const usedSkills = new Set<string>();
 	const toRole = (e: ExperienceEntry): ResumeRole => {
@@ -164,7 +171,10 @@ export function buildResume(c: ResumeContent, r: ResumeRules): ResumeModel {
 		education: c.education.map((e) => ({
 			credential: e.credential,
 			institution: e.institution,
-			years: `${e.startYear} – ${e.endYear ?? "Present"}`,
+			years:
+				e.endYear === e.startYear
+					? e.startYear
+					: `${e.startYear} – ${e.endYear ?? "Present"}`,
 			notes: e.notes ?? [],
 		})),
 		emptyNote:
