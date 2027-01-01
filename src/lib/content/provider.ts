@@ -27,6 +27,7 @@ import {
 	rankLanguages,
 	repoId,
 } from "@/lib/github/feed-core";
+import type { ResumeContent } from "@/lib/resume/model";
 import { parseVersionRow } from "@/lib/resume/version-row";
 import { parseArrangement, parseEmploymentType } from "./role-details";
 import {
@@ -368,6 +369,46 @@ export async function getResumeVersions(): Promise<ResumeVersionRules[]> {
 				.filter((v): v is ResumeVersionRules => v !== null),
 		none,
 	);
+}
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://coderchef26.dev";
+
+/**
+ * Everything a resume can draw on. Projects are fetched only when the
+ * version asks for them (they pull in the GitHub feed).
+ */
+export async function getResumeContent(
+	withProjects: boolean,
+): Promise<ResumeContent> {
+	const [profile, experience, skills, domains, education, projects] =
+		await Promise.all([
+			getProfile(),
+			getExperience(),
+			getSkills(),
+			getSkillDomains(),
+			getEducation(),
+			withProjects ? getProjects() : Promise.resolve([]),
+		]);
+	return {
+		profile,
+		experience,
+		skills: skills.map(({ id, name, domain }) => ({ id, name, domain })),
+		domains: domains.map(({ id, label }) => ({ id, label })),
+		education,
+		projects,
+		siteUrl: SITE_URL,
+	};
+}
+
+/** True when the database answers. List accessors hide outages behind []. */
+export async function isContentBackendUp(): Promise<boolean> {
+	if (!db) return false;
+	try {
+		await db.getAll<Row>("profile");
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 // ---------------------------------------------------------------------------
