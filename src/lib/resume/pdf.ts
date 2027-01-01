@@ -75,7 +75,8 @@ const section = (title: string, ...children: ReactNode[]) =>
 const bullet = (text: string, key: number) =>
 	h(
 		View,
-		{ key, style: s.bullet },
+		// A bullet never splits: the marker and its text stay on one page.
+		{ key, style: s.bullet, wrap: false },
 		h(Text, { style: s.dot }, "•"),
 		h(Text, { style: s.bulletText }, text),
 	);

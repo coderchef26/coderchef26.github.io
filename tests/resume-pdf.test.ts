@@ -112,6 +112,33 @@ describe("renderResumePdf", () => {
 		order(text, ["Role 11 title", "Role 12 title", "Education"]);
 	});
 
+	it("never strands a bullet marker at the foot of a page", async () => {
+		const wordy = (n: number): ResumeRole => ({
+			...role(n, 0),
+			bullets: Array.from(
+				{ length: 14 },
+				(_, i) =>
+					`Bullet ${i + 1} of role ${n}: ${"delivered a long and detailed piece of work ".repeat((i % 3) + 1)}`,
+			),
+		});
+		for (const count of [3, 4, 5]) {
+			const m = {
+				...model,
+				experience: Array.from({ length: count }, (_, i) => wordy(i + 1)),
+			};
+			const pdf = await getDocumentProxy(
+				new Uint8Array(await renderResumePdf(m)),
+			);
+			const { text } = await extractText(pdf, { mergePages: false });
+			for (const [i, page] of text.entries()) {
+				assert.ok(
+					!page.trimEnd().endsWith("•"),
+					`page ${i + 1} of ${count}-role resume ends with a bare bullet`,
+				);
+			}
+		}
+	});
+
 	it("shows the empty note on one page when no roles match", async () => {
 		const { totalPages, text } = await read({
 			...model,
